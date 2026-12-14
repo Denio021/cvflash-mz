@@ -1,37 +1,42 @@
 # CVFLASH
 
-Site responsivo de criação de currículos, com formulário manual, bot guiado e revisão de texto por IA através da Google Gemini API.
+Aplicação responsiva para criação de currículos em português e inglês, com assistente Gemini guiado, formulário manual, pré-visualização e exportação PDF.
 
-## Configurar na Vercel
-1. Envia o conteúdo desta pasta para a raiz do repositório GitHub e importa o projeto na Vercel.
-2. Em **Settings → Environment Variables**, adiciona `GEMINI_API_KEY` com a tua chave privada criada no Google AI Studio.
-3. Opcionalmente, define `GEMINI_MODEL`. O padrão é `gemini-3.5-flash-lite`, modelo Flash-Lite indicado para tarefas leves e de maior volume.
+## Configuração na Vercel
+1. Envia o conteúdo desta pasta para a raiz do repositório GitHub e importa o projecto na Vercel.
+2. Em **Settings → Environment Variables**, adiciona `GEMINI_API_KEY` com a chave privada criada no Google AI Studio.
+3. Opcionalmente, define `GEMINI_MODEL`. O padrão é `gemini-3.5-flash-lite`.
 4. Faz Deploy ou Redeploy.
 
-A chave deve ficar apenas nas variáveis de ambiente da Vercel. Nunca a coloques no HTML, `script.js` ou num repositório público.
+A chave Gemini deve ficar apenas nas variáveis de ambiente da Vercel. Nunca a coloques no HTML, em `script.js` ou num repositório público.
 
-## Funcionalidades
-- Português e inglês.
-- Três modelos seleccionáveis: Clássico, Executivo e Corporativo.
-- Bot guiado por perguntas e formulário manual; ambos continuam disponíveis.
-- A IA é chamada para corrigir ortografia/gramática e organizar o conteúdo, não para conversar a cada passo.
-- Botão **Organizar com IA** também no formulário manual.
-- A IA é instruída a não inventar factos; nome, email, telefone e localização são preservados diretamente do formulário.
-- Pré-visualização imediata com marca de água grande e visível.
-- Preço apresentado: **40 MT por currículo**.
-- Modal demonstrativo com M-Pesa e e-Mola.
-- Gerador de PDF A4; exportação limpa continua bloqueada até existir confirmação de pagamento validada no servidor.
+## Funcionalidades actuais
+- Página de apresentação (`index.html`) separada da área de criação (`criar/index.html`).
+- Assistente Gemini com conversa guiada e natural, uma pergunta de cada vez.
+- Estado completo do currículo enviado em cada turno para reduzir repetições e perda de contexto.
+- Formulário manual alternativo.
+- Campos para nome, área pretendida, contactos, localização, resumo, experiência, formação, competências, idiomas e certificados.
+- Português e inglês na área de criação.
+- Três modelos: Clássico, Executivo e Corporativo.
+- Fotografia opcional, redimensionada no navegador; não é enviada à Gemini.
+- Consentimento explícito antes de enviar texto à Gemini API.
+- Política de privacidade inicial em `/privacidade/`.
+- Pré-visualização e indicador de progresso.
+- Revisão de texto por IA sem autorização para inventar factos.
+- Pré-visualização com marca de água e exportação PDF preparada, ainda sujeita a testes visuais reais em navegador.
+- Preço apresentado: 40 MT por currículo.
 
-## Limitações antes do lançamento
-- O bot usa perguntas predefinidas; não é um chatbot de conversa livre com IA. Isto reduz chamadas e consumo.
-- A revisão Gemini só funciona depois de configurar `GEMINI_API_KEY` na Vercel.
-- Pagamentos M-Pesa/e-Mola ainda são demonstrativos; não existe integração nem confirmação real. Não solicites pagamentos nesta versão.
-- A autorização de download deve ser implementada no servidor após validar uma transação real.
-- Definir política de privacidade, retenção e eliminação dos dados antes de publicar. Os campos enviados para revisão passam pelo servidor e são encaminhados à Google Gemini API.
+## Privacidade e dados
+Quando o cliente usa o assistente ou solicita a revisão, o texto necessário é enviado pelo servidor à Google Gemini API. A fotografia permanece no navegador no fluxo actual. O protótipo não exige conta e não inclui uma base de dados própria para guardar currículos. A política de privacidade deve ser revista e completada com os dados do responsável, canais de contacto e prazos de conservação antes do lançamento comercial.
+
+## Pagamentos — etapa posterior
+M-Pesa e e-Mola continuam em modo demonstrativo. Não existe integração nem confirmação real de transacções. O PDF final continua bloqueado por segurança. A implementação de pagamentos será feita apenas na última etapa, conforme o plano do projecto.
 
 ## Estrutura
-- `index.html` — interface e formulários.
-- `style.css` — estilos e marca de água.
-- `script.js` — bot guiado, formulário, pré-visualização e fluxo de revisão.
-- `api/chat.js` — endpoint serverless Gemini, sem expor a chave.
+- `index.html` — página de apresentação.
+- `criar/index.html` — área de criação do currículo.
+- `privacidade/index.html` — informação inicial de privacidade.
+- `style.css` — estilos, responsividade e modelos.
+- `script.js` — conversa, formulário, pré-visualização, fotografia e PDF.
+- `api/chat.js` — endpoint serverless da Gemini API.
 - `vercel.json` — configuração da Vercel.
