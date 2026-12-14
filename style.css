@@ -88,3 +88,49 @@
 
 /* Chatbot photo upload: same local image used by the manual form and preview. */
 .chat-photo-row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.chat-photo-btn{display:inline-flex;align-items:center;justify-content:center;border:1px dashed #b9c9ad;background:#f7faf4;color:#49613f;border-radius:8px;padding:8px 11px;font-size:10px;font-weight:700;cursor:pointer}.chat-photo-row small{font-size:9px;color:#8b968f}.preview-paper[data-model="executive"] .preview-content:before{bottom:-130px}
+
+/* CVFLASH split navigation: public landing page and dedicated CV creator. */
+.home-model-cta{display:flex;justify-content:center;margin-top:34px}
+.home-model-cta .btn{text-decoration:none}
+.home-page .model-card{cursor:default}
+.home-page .model-card .model-info{justify-content:flex-start}
+@media(max-width:850px){.topbar nav{gap:16px}.top-actions .price-pill{display:none}}
+@media(max-width:650px){.topbar{height:70px;padding:0 5%}.topbar nav{display:none;position:absolute;top:70px;left:0;right:0;background:#fff;padding:18px 6%;border-bottom:1px solid #eef1ee;flex-direction:column;gap:18px}.topbar nav.open{display:flex}.top-actions{margin-left:auto;margin-right:12px}.top-actions .btn{padding:10px 12px;font-size:11px}.hero{padding-top:56px}.model-grid{gap:14px}}
+
+/* Página de criação: ambiente focado exclusivamente no preenchimento do CV. */
+.create-page{background:#f5f7f5}.create-topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(12px)}.create-header-note{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:800;letter-spacing:.12em;color:#637164}.create-main{max-width:1440px;margin:0 auto;padding:42px 4.5% 70px}.create-heading{max-width:760px;margin:0 auto 30px;text-align:center}.create-heading h1{font:800 clamp(30px,4vw,46px)/1.12 Manrope,sans-serif;color:#17231b;margin:12px 0}.create-heading h1 em{font-style:normal;color:#4f8a42}.create-heading p{color:#69756d;font-size:14px;line-height:1.7;margin:0 auto;max-width:620px}.create-workspace{display:grid;grid-template-columns:minmax(420px,.92fr) minmax(440px,1.08fr);gap:26px;align-items:start}.create-builder-column,.create-preview-column{min-width:0}.create-page .builder-card{margin:0;max-width:none}.create-model-picker{padding:18px 20px 15px;border-bottom:1px solid #edf0ed}.create-model-picker>div:first-child{display:flex;gap:6px;align-items:baseline;margin-bottom:12px}.create-model-picker>div:first-child b{font-size:13px}.create-model-picker>div:first-child small{font-size:10px;color:#859087}.create-model-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.create-model-option{display:flex;align-items:center;gap:8px;text-align:left;padding:10px 8px;border:1px solid #e4eae3;border-radius:10px;background:#fff;cursor:pointer;color:#263329}.create-model-option.selected{border-color:#5c994e;background:#f4faf1;box-shadow:0 0 0 2px #5c994e18}.model-option-mark{display:grid;place-items:center;width:30px;height:34px;border-radius:6px;background:#e9edf0;color:#45545d;font-weight:800;font-size:12px;flex:0 0 auto}.executive-mark{background:#e4efdf;color:#47763e}.corporate-mark{background:#e7eaf7;color:#4e5c91}.create-model-option span:last-child{display:flex;flex-direction:column;gap:2px}.create-model-option b{font-size:10px}.create-model-option small{font-size:9px;color:#89928b}.create-page .builder-tabs{margin-top:0}.create-page .preview-section{padding:0;background:transparent}.create-page .preview-heading{display:block;margin:0 0 15px}.create-page .preview-heading h2{font-size:21px;margin:7px 0}.create-page .preview-tag{display:inline-block;margin-top:7px}.create-page .preview-wrap{display:flex;flex-direction:column;gap:14px}.create-page .preview-paper{width:100%;max-width:600px;margin:0 auto;min-height:650px}.create-page .preview-side{width:100%;max-width:600px;margin:0 auto}.create-page .chat-messages{min-height:260px;max-height:400px}.create-footer{display:flex;justify-content:space-between;align-items:center;padding:24px 5%;border-top:1px solid #e9eee9;background:#fff;color:#89928b;font-size:11px}.create-footer .brand{color:#1b2a20}.create-page .form-footer{gap:14px;flex-wrap:wrap}.create-page .form-footer>span{max-width:100%}
+@media(max-width:1050px){.create-workspace{grid-template-columns:1fr;max-width:820px;margin:0 auto}.create-preview-column{order:2}.create-builder-column{order:1}.create-page .preview-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.65fr);align-items:start}.create-page .preview-paper{min-height:650px}.create-page .preview-side{position:sticky;top:90px}}
+@media(max-width:650px){.create-main{padding:30px 4% 48px}.create-heading{margin-bottom:22px}.create-header-note{display:none}.create-topbar{padding:0 4%}.create-topbar .btn{font-size:10px;padding:9px 10px}.create-model-options{gap:6px}.create-model-option{padding:8px 5px;gap:5px}.model-option-mark{width:25px;height:30px}.create-model-option b{font-size:9px}.create-model-option small{font-size:8px}.create-page .preview-wrap{display:flex}.create-page .preview-side{position:static}.create-page .preview-paper{min-height:560px}.create-footer{gap:12px;flex-wrap:wrap}.create-page .builder-card{border-radius:14px}}
+
+/* CVFLASH quality pass: privacy consent, progress, expanded CV sections and stable PDF canvas. */
+.ai-consent{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:14px 20px;background:#f7faf4;border-bottom:1px solid #e8eee3}
+.ai-consent-label{display:flex;align-items:flex-start;gap:10px;min-width:0;cursor:pointer}
+.ai-consent-label input{width:17px;height:17px;margin:2px 0 0;accent-color:#557e42;flex:0 0 auto}
+.ai-consent-label span{display:flex;flex-direction:column;gap:4px}
+.ai-consent-label strong{font-size:11px;color:#344638}
+.ai-consent-label small{font-size:10px;line-height:1.55;color:#778477;font-weight:400}
+.ai-consent>a{font-size:10px;font-weight:700;color:#537b43;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.progress-area{padding:13px 22px 15px;border-bottom:1px solid #edf0ec}
+.progress-copy{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:10px;color:#667369}
+.progress-copy strong{font-weight:700;color:#3e5043}
+.progress-track{height:6px;background:#edf1e9;border-radius:10px;overflow:hidden}
+.progress-track span{display:block;width:0;height:100%;background:#8eb45d;border-radius:10px;transition:width .25s ease}
+.form-grid label>span{display:block;margin-bottom:6px}
+.form-grid label input,.form-grid label textarea{width:100%}
+.preview-content h4{break-after:avoid-page;page-break-after:avoid}
+.preview-content p{white-space:pre-line;overflow-wrap:anywhere;break-inside:avoid;page-break-inside:avoid}
+.preview-paper.pdf-export{width:734px!important;max-width:none!important;min-height:1038px!important;height:auto!important;overflow:visible!important;padding:34px 38px!important;box-shadow:none!important;border:0!important}
+.preview-paper.pdf-export .preview-content{min-height:970px}
+.preview-paper.pdf-export[data-model="executive"]{padding:36px 42px!important}
+.preview-paper.pdf-export[data-model="executive"] .preview-content:before{bottom:-150px!important}
+.preview-paper.pdf-export .cv-photo{display:block}
+.create-footer>a[data-i18n="privacyLink"]{font-size:11px;color:#647566;text-decoration:none}
+.create-footer>a[data-i18n="privacyLink"]:hover{text-decoration:underline}
+@media(max-width:650px){.ai-consent{flex-direction:column;gap:9px;padding:13px 15px}.ai-consent>a{margin-left:27px}.progress-area{padding:12px 16px}.progress-copy{font-size:9px}.create-page .preview-paper{min-height:560px}}
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(5){grid-column:2;grid-row:7;color:#738d55}
+.preview-paper[data-model="executive"] #pLanguages{grid-column:2;grid-row:8;color:#58665e}
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(6){grid-column:2;grid-row:9;color:#738d55}
+.preview-paper[data-model="executive"] #pCertificates{grid-column:2;grid-row:10;color:#58665e}
+.preview-paper[data-model="executive"] .preview-content{grid-template-rows:auto auto auto auto auto auto auto auto auto auto}
+.preview-paper[data-model="executive"] .preview-content:before{bottom:-170px}
+.field-help{display:block;font-size:10px;line-height:1.5;color:#859087;font-weight:400;margin-top:5px}
