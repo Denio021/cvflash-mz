@@ -1,138 +1,426 @@
-let selectedModel='classic', currentLanguage='pt', paymentMethod='';
-// This flag must only be enabled by a server response that verifies a real payment.
-const paymentVerified = false; // A versão atual não tem confirmação de pagamento no servidor.
-const answers={name:'',role:'',email:'',phone:'',location:'',summary:'',experience:'',education:'',skills:''};
-let cvPhotoData='';
-let questionIndex=0, botBusy=false;
-const botSteps={
- pt:[
-  {key:'name',q:'Vamos começar pelo teu nome completo. Como te chamas?',hint:'Ex.: Ana Maria João'},
-  {key:'role',q:'Qual é a área, profissão ou cargo que procuras?',hint:'Ex.: Assistente administrativa'},
-  {key:'email',q:'Qual é o teu endereço de email? Se não tiveres, escreve “pular”.',hint:'Ex.: ana@email.com'},
-  {key:'phone',q:'Qual é o teu número de telefone?',hint:'Ex.: +258 84 123 4567'},
-  {key:'location',q:'Em que cidade ou província resides?',hint:'Ex.: Maputo, Moçambique'},
-  {key:'summary',q:'Conta-me um pouco sobre ti, os teus pontos fortes e o tipo de oportunidade que procuras. Podes escrever livremente; vou organizar o texto.',hint:'Escreve com as tuas próprias palavras...'},
-  {key:'experience',q:'Fala sobre a tua experiência profissional. Indica empresa, função, período e tarefas. Se nunca trabalhaste, escreve “Ainda não tenho experiência”.',hint:'Podes escrever tudo numa única mensagem...'},
-  {key:'education',q:'Qual é a tua formação académica? Indica escola/instituição, nível ou curso e ano de conclusão.',hint:'Ex.: 12.ª classe, Escola X, 2022'},
-  {key:'skills',q:'Quais são as tuas competências? Podes incluir informática, línguas e capacidades pessoais.',hint:'Ex.: Excel, comunicação, organização...'}
- ],
- en:[
-  {key:'name',q:'Let’s start with your full name. What is your name?',hint:'e.g. Ana Maria João'},
-  {key:'role',q:'What profession, field or position are you targeting?',hint:'e.g. Administrative Assistant'},
-  {key:'email',q:'What is your email address? If you do not have one, type “skip”.',hint:'e.g. ana@email.com'},
-  {key:'phone',q:'What is your phone number?',hint:'e.g. +258 84 123 4567'},
-  {key:'location',q:'Which city or province do you live in?',hint:'e.g. Maputo, Mozambique'},
-  {key:'summary',q:'Tell me about yourself, your strengths and the opportunity you are looking for. Write naturally; I will organize the text.',hint:'Write in your own words...'},
-  {key:'experience',q:'Tell me about your work experience: employer, role, dates and duties. If you have never worked, type “No experience yet”.',hint:'You can write everything in one message...'},
-  {key:'education',q:'What is your education? Include school, qualification/course and graduation year.',hint:'e.g. Grade 12, School X, 2022'},
-  {key:'skills',q:'What skills do you have? Include computer skills, languages and personal strengths.',hint:'e.g. Excel, communication, organization...'}
- ]
-};
-const fieldLabels={pt:{name:'Nome completo',role:'Área/profissão',email:'Email',phone:'Telefone',location:'Localização',summary:'Resumo profissional',experience:'Experiência',education:'Formação',skills:'Competências'},en:{name:'Full name',role:'Profession/field',email:'Email',phone:'Phone',location:'Location',summary:'Professional summary',experience:'Experience',education:'Education',skills:'Skills'}};
-function selectModel(model){selectedModel=model;document.querySelectorAll('.model-card').forEach(c=>{const active=c.dataset.model===model;c.classList.toggle('selected',active);c.setAttribute('aria-pressed',String(active));});const paper=document.getElementById('previewPaper');if(paper)paper.dataset.model=model;const label=document.getElementById('selectedModelLabel');if(label)label.textContent=({classic:'Clássico',executive:'Executivo',corporate:'Corporativo'})[model];updatePreview();const preview=document.getElementById('preview');if(preview)preview.scrollIntoView({behavior:'smooth',block:'start'});}
-function setTab(tab){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(tab+'Panel').classList.add('active');}
-function setLanguage(lang){if(!['pt','en'].includes(lang)||lang===currentLanguage)return;currentLanguage=lang;document.documentElement.lang=lang;document.querySelectorAll('.lang').forEach(x=>x.classList.toggle('active',x.dataset.lang===lang));const input=document.getElementById('chatInput');if(input)input.placeholder=lang==='pt'?'Escreve a tua resposta...':'Type your answer...';addMessage('bot',lang==='pt'?'Idioma alterado. As tuas respostas foram preservadas. Vamos continuar.':'Language changed. Your answers have been preserved. Let’s continue.');if(questionIndex<botSteps[currentLanguage].length)askCurrentQuestion();updatePreview();}
-function addMessage(type,text){const el=document.createElement('div');el.className='message '+type;el.textContent=text;const box=document.getElementById('chatMessages');box.appendChild(el);box.scrollTop=box.scrollHeight;}
-function fillFormField(key,value){if(!(key in answers)||typeof value!=='string')return;answers[key]=value.trim();const input=document.querySelector(`#cvForm [name="${key}"]`);if(input)input.value=value.trim();}
-function syncFormToPreview(){Object.keys(answers).forEach(k=>{const el=document.querySelector(`#cvForm [name="${k}"]`);if(el)answers[k]=el.value.trim();});updatePreview();}
-function resetBot(){questionIndex=0;Object.keys(answers).forEach(k=>fillFormField(k,''));const box=document.getElementById('chatMessages');box.innerHTML='';const intro=currentLanguage==='pt'?'Olá! Sou o bot do CVFLASH. Vou fazer-te algumas perguntas, uma de cada vez, para preencher o teu currículo. Podes responder com frases simples. No fim, organizo e corrijo os textos.':'Hello! I am the CVFLASH bot. I will ask a few questions, one at a time, to fill in your CV. You can answer in simple sentences. At the end, I will organize and proofread the text.';addMessage('bot',intro);askCurrentQuestion();updatePreview();}
-function askCurrentQuestion(){const steps=botSteps[currentLanguage];if(questionIndex<steps.length){const step=steps[questionIndex];addMessage('bot',step.q);const input=document.getElementById('chatInput');input.placeholder=step.hint;}else finishBot();}
-async function sendChat(){const input=document.getElementById('chatInput'),send=document.querySelector('.send-btn'),value=input.value.trim();if(!value||botBusy)return;addMessage('user',value);input.value='';const steps=botSteps[currentLanguage],step=steps[questionIndex];if(!step)return;
- const normalized=value.toLocaleLowerCase().trim().replace(/[.!?]+$/,'');
- const skipWords=currentLanguage==='pt'?['pular','passar','não se aplica','nao se aplica']:['skip','pass','not applicable'];
- // Respostas como 'não tenho experiência' são informação válida e não devem ser descartadas.
- if(!skipWords.includes(normalized))fillFormField(step.key,value);
- questionIndex++;updatePreview();if(questionIndex<steps.length){askCurrentQuestion();return;}await finishBot();}
-async function finishBot(){
- if(botBusy)return;
- addMessage('bot',currentLanguage==='pt'?'Obrigado! Vou organizar as informações e corrigir a escrita.':'Thank you! I will organize the information and proofread the text.');
- await organizeCV('chat');
-}
-async function organizeCV(source='manual'){
- if(botBusy)return;
- readForm();
- const hasContent=Object.values(answers).some(value=>value.trim());
- if(!hasContent){alert(currentLanguage==='pt'?'Preenche primeiro alguns campos do currículo.':'Fill in some CV fields first.');return;}
- botBusy=true;
- const send=document.querySelector('.send-btn');
- const finishButton=document.getElementById('finishFormBtn');
- if(send)send.disabled=true;
- if(finishButton){finishButton.disabled=true;finishButton.textContent=currentLanguage==='pt'?'A organizar…':'Organizing…';}
- if(source==='chat')addMessage('bot',currentLanguage==='pt'?'A rever o teu currículo com IA…':'Reviewing your CV with AI…');
- try{
-  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'format',language:currentLanguage,model:selectedModel,fields:answers})});
-  if(!response.ok)throw new Error('Gemini review unavailable');
-  const data=await response.json();
-  if(data.fields&&typeof data.fields==='object')Object.entries(data.fields).forEach(([k,v])=>{if(k in answers&&typeof v==='string')fillFormField(k,v);});
-  const success=currentLanguage==='pt'?'Currículo organizado! Corrigi a escrita e melhorei a apresentação sem inventar informações. Revê os campos antes de continuar.':'CV organized! I corrected the writing and improved its presentation without inventing information. Review the fields before continuing.';
-  if(source==='chat')addMessage('bot',success);else alert(success);
- }catch(error){
-  const message=currentLanguage==='pt'?'Não foi possível ligar à IA. Confirma se a chave GEMINI_API_KEY está configurada na Vercel. Os teus dados continuam preenchidos e podes editá-los manualmente.':'Could not connect to the AI. Check whether GEMINI_API_KEY is configured in Vercel. Your details are still filled in and you can edit them manually.';
-  if(source==='chat')addMessage('bot',message);else alert(message);
-  console.error(error);
- }finally{
-  syncFormToPreview();
-  if(source==='chat')setTab('manual');
-  document.getElementById('preview').scrollIntoView({behavior:'smooth',block:'nearest'});
-  botBusy=false;
-  if(send)send.disabled=false;
-  if(finishButton){finishButton.disabled=false;finishButton.textContent=currentLanguage==='pt'?'Finalizar e organizar currículo →':'Finish and organize CV →';}
- }
-}
-function readForm(){const form=document.getElementById('cvForm');Object.keys(answers).forEach(k=>{const field=form.elements.namedItem(k);if(field&&field.type!=='file')answers[k]=String(field.value||'').trim();});}
-function updatePreview(){readForm();const get=(k,placeholder)=>answers[k]||placeholder;const pt=currentLanguage==='pt';const paper=document.getElementById('previewPaper');if(paper)paper.dataset.model=selectedModel;document.getElementById('pName').textContent=get('name',pt?'O TEU NOME COMPLETO':'YOUR FULL NAME').toUpperCase();document.getElementById('pRole').textContent=get('role',pt?'A tua área profissional':'Your professional field');document.getElementById('pContact').textContent=[answers.email,answers.phone,answers.location].filter(Boolean).join(' · ')||(pt?'email · telefone · localização':'email · phone · location');document.getElementById('pSummary').textContent=get('summary',pt?'O teu resumo profissional aparecerá aqui.':'Your professional summary will appear here.');document.getElementById('pExperience').textContent=get('experience',pt?'Adiciona a tua experiência profissional.':'Add your work experience.');document.getElementById('pEducation').textContent=get('education',pt?'A tua formação académica aparecerá aqui.':'Your education will appear here.');document.getElementById('pSkills').textContent=get('skills',pt?'As tuas competências aparecerão aqui.':'Your skills will appear here.');const photo=document.getElementById('pPhoto');if(photo){photo.src=cvPhotoData||'';photo.hidden=!(cvPhotoData&&(selectedModel==='executive'||selectedModel==='corporate'));}}
-function handlePhotoUpload(event){const file=event.target.files&&event.target.files[0];const status=document.getElementById('photoStatus');if(!file){cvPhotoData='';if(status)status.textContent='Escolhe uma fotografia nítida, de rosto e ombros.';updatePreview();return;}if(!/^image\/(jpeg|png|webp)$/.test(file.type)){event.target.value='';if(status)status.textContent='Formato não suportado. Usa JPG, PNG ou WEBP.';return;}if(file.size>5*1024*1024){event.target.value='';if(status)status.textContent='A imagem deve ter no máximo 5 MB.';return;}const reader=new FileReader();reader.onload=()=>{cvPhotoData=String(reader.result||'');if(status)status.textContent='Fotografia adicionada com sucesso.';updatePreview();};reader.onerror=()=>{if(status)status.textContent='Não foi possível ler a fotografia. Tenta novamente.';};reader.readAsDataURL(file);}
-function openPayment(){updatePreview();document.getElementById('paymentModal').classList.add('show');document.getElementById('paymentModal').setAttribute('aria-hidden','false');}
-function closePayment(){document.getElementById('paymentModal').classList.remove('show');document.getElementById('paymentModal').setAttribute('aria-hidden','true');}
-function selectPayment(method,el){paymentMethod=method;document.querySelectorAll('.payment-option').forEach(x=>x.classList.remove('chosen'));el.classList.add('chosen');document.getElementById('payBtn').disabled=false;document.getElementById('payBtn').textContent='Continuar com '+method;}
-function requestPayment(){const phone=document.getElementById('paymentPhone').value.trim();if(!phone){alert('Introduz o número usado no pagamento.');return;}alert('Demonstração: a integração de '+paymentMethod+' ainda não está configurada. Não foi iniciado nem confirmado qualquer pagamento. O PDF continuará bloqueado até existir confirmação real.');}
+'use strict';
 
-/**
- * Exporta exactamente o modelo seleccionado, removendo as camadas exclusivas da prévia.
- * A função só deve ser libertada depois de o servidor confirmar o pagamento.
- */
-async function downloadCleanPDF(){
-  if(!paymentVerified){
+let selectedModel = 'classic';
+let currentLanguage = 'pt';
+let paymentMethod = '';
+// Mantido bloqueado até existir confirmação real no servidor. A integração será tratada na última etapa.
+const paymentVerified = false;
+const FIELD_KEYS = ['name', 'role', 'email', 'phone', 'location', 'summary', 'experience', 'education', 'skills', 'languages', 'certificates'];
+const REQUIRED_CHAT_FIELDS = ['name', 'role', 'education', 'experience', 'skills'];
+const answers = Object.fromEntries(FIELD_KEYS.map(key => [key, '']));
+let cvPhotoData = '';
+let botBusy = false;
+let chatHistory = [];
+
+const I18N = {
+  pt: {
+    creatorBadge:'CRIADOR DE CURRÍCULOS', backHome:'← Voltar à página inicial', creatorEyebrow:'ÁREA DE CRIAÇÃO',
+    creatorTitle:'Vamos construir o teu <em>currículo.</em>', creatorDescription:'Conversa com o assistente ou preenche os teus dados manualmente. Acompanha a pré-visualização e prepara o teu PDF.',
+    builderBadge:'CRIADOR DE CURRÍCULOS', chooseModel:'1. Escolhe o modelo', changeModel:'Podes alterar a qualquer momento.', classic:'Clássico', classicDesc:'Tradicional', executive:'Executivo', executiveDesc:'Moderno', corporate:'Corporativo', corporateDesc:'Versátil',
+    consentTitle:'Privacidade e utilização da IA', consentText:'Autorizo o envio dos textos que fornecer à Google Gemini para ajudar a construir e rever o meu currículo. A fotografia não é enviada à IA.', privacyLink:'Ler política de privacidade', assistantTab:'✧ Assistente IA', manualTab:'☷ Preencher manualmente', progressTitle:'Progresso do currículo', progressUnit:'etapas',
+    assistantName:'Assistente IA CVFLASH', assistantSubtitle:'Conversa inteligente, guiada e focada no teu currículo.', chatPlaceholder:'Escreve a tua resposta...', addPhoto:'＋ Adicionar fotografia', photoOptional:'Opcional · Executivo e Corporativo', chatHint:'Podes responder naturalmente, pedir ajuda e corrigir informações. O assistente mantém a conversa focada no teu currículo.',
+    fullName:'Nome completo', targetRole:'Área / profissão pretendida', emailLabel:'Email', phoneLabel:'Telefone', locationLabel:'Localização', photoLabel:'Fotografia profissional', photoHelp:'Opcional · disponível nos modelos Executivo e Corporativo', photoInstructions:'Escolhe uma fotografia nítida, de rosto e ombros.', summaryLabel:'Resumo profissional', experienceLabel:'Experiência profissional', experienceHelp:'Se nunca trabalhaste, escreve: Sem experiência profissional.', educationLabel:'Formação académica', skillsLabel:'Competências', languagesLabel:'Idiomas', certificatesLabel:'Certificados e cursos adicionais', formHint:'Revê os teus dados. A IA pode corrigir e organizar o texto sem inventar informações.', finishButton:'Finalizar e organizar currículo →',
+    previewEyebrow:'2. PRÉ-VISUALIZAÇÃO', previewTitle:'O teu currículo em tempo real', previewTag:'PRÉVIA ·', watermarkLabel:'COM MARCA DE ÁGUA', profileHeading:'PERFIL PROFISSIONAL', experienceHeading:'EXPERIÊNCIA PROFISSIONAL', educationHeading:'FORMAÇÃO ACADÉMICA', skillsHeading:'COMPETÊNCIAS', languagesHeading:'IDIOMAS', certificatesHeading:'CERTIFICADOS E CURSOS', finalPdfTitle:'O teu PDF final, sem marca de água.', finalPdfDescription:'Confere os teus dados antes de avançar para a etapa de pagamento.', priceLabel:'Preço por currículo', unlockButton:'Desbloquear PDF · 40 MT', paymentNote:'M-Pesa e e-Mola · confirmação de pagamento necessária', footerText:'© 2026 CVFLASH · Feito para Moçambique 🇲🇿', phName:'Ex.: Ana Maria João', phRole:'Ex.: Assistente administrativa', phEmail:'name@email.com', phPhone:'+258 8X XXX XXXX', phLocation:'Cidade, Moçambique', phSummary:'Fala brevemente sobre ti e os teus objectivos...', phExperience:'Empresa, cargo, período e principais responsabilidades...', phEducation:'Instituição, curso e ano...', phSkills:'Ex.: Comunicação, Excel, trabalho em equipa...', phLanguages:'Ex.: Português — fluente; Inglês — básico', phCertificates:'Indica apenas formações e certificados que concluíste.',
+    intro:'Olá! Sou o assistente inteligente do CVFLASH. Vou ajudar-te a construir um currículo profissional, passo a passo. Podes responder com as tuas próprias palavras, pedir ajuda ou corrigir qualquer informação. Para começarmos, qual é o teu nome completo?',
+    consentRequired:'Antes de usar o assistente, lê a informação de privacidade e assinala a autorização para enviar os textos à Google Gemini.',
+    networkError:'Não consegui ligar ao assistente neste momento. Verifica a ligação e tenta novamente. A tua resposta foi mantida na caixa de texto.',
+    reviewStart:'Já reunimos as informações principais. Vou agora rever e organizar o teu currículo.', reviewLoading:'A rever o teu currículo com IA…', reviewSuccess:'Currículo organizado! Corrigi a escrita e melhorei a apresentação sem inventar informações. Revê os campos antes de continuar.',
+    reviewError:'Não foi possível ligar à IA. Confirma se a chave GEMINI_API_KEY está configurada na Vercel. Os teus dados continuam preenchidos e podes editá-los manualmente.',
+    missingFields:'Para concluir um currículo completo, preenche o nome, a área pretendida, a formação, a experiência (ou escreve “Sem experiência profissional”) e as competências.',
+    noContent:'Preenche primeiro alguns campos do currículo.', organizing:'A organizar…', finishButtonIdle:'Finalizar e organizar currículo →', photoBadType:'Formato não suportado. Usa JPG, PNG ou WEBP.', photoTooLarge:'A imagem deve ter no máximo 5 MB.', photoReady:'Fotografia adicionada com sucesso.', photoReadError:'Não foi possível ler a fotografia. Tenta novamente.', photoDefault:'Escolhe uma fotografia nítida, de rosto e ombros.',
+    previewName:'O TEU NOME COMPLETO', previewRole:'A tua área profissional', previewContact:'email · telefone · localização', previewSummary:'O teu resumo profissional aparecerá aqui.', previewExperience:'Adiciona a tua experiência profissional.', previewEducation:'A tua formação académica aparecerá aqui.', previewSkills:'As tuas competências aparecerão aqui.', previewLanguages:'Os teus idiomas aparecerão aqui.', previewCertificates:'Os teus certificados aparecerão aqui.'
+  },
+  en: {
+    creatorBadge:'CV CREATOR', backHome:'← Back to home page', creatorEyebrow:'CREATION AREA', creatorTitle:'Let’s build your <em>CV.</em>', creatorDescription:'Chat with the assistant or enter your details manually. Follow the live preview and prepare your PDF.',
+    builderBadge:'CV CREATOR', chooseModel:'1. Choose a template', changeModel:'You can change it at any time.', classic:'Classic', classicDesc:'Traditional', executive:'Executive', executiveDesc:'Modern', corporate:'Corporate', corporateDesc:'Versatile',
+    consentTitle:'Privacy and AI use', consentText:'I agree that the text I provide may be sent to Google Gemini to help build and review my CV. My photograph is not sent to the AI.', privacyLink:'Read privacy policy', assistantTab:'✧ AI assistant', manualTab:'☷ Fill in manually', progressTitle:'CV progress', progressUnit:'steps',
+    assistantName:'CVFLASH AI assistant', assistantSubtitle:'A guided, intelligent conversation focused on your CV.', chatPlaceholder:'Type your answer...', addPhoto:'＋ Add photograph', photoOptional:'Optional · Executive and Corporate', chatHint:'Answer naturally, ask for help and correct information. The assistant will keep the conversation focused on your CV.',
+    fullName:'Full name', targetRole:'Target role / profession', emailLabel:'Email', phoneLabel:'Phone', locationLabel:'Location', photoLabel:'Professional photograph', photoHelp:'Optional · available in Executive and Corporate templates', photoInstructions:'Choose a clear head-and-shoulders photograph.', summaryLabel:'Professional summary', experienceLabel:'Work experience', experienceHelp:'If you have never worked, write: No professional experience.', educationLabel:'Education', skillsLabel:'Skills', languagesLabel:'Languages', certificatesLabel:'Certificates and additional courses', formHint:'Review your details. AI can correct and organize the text without inventing information.', finishButton:'Finish and organize CV →',
+    previewEyebrow:'2. LIVE PREVIEW', previewTitle:'Your CV in real time', previewTag:'PREVIEW ·', watermarkLabel:'WITH WATERMARK', profileHeading:'PROFESSIONAL PROFILE', experienceHeading:'WORK EXPERIENCE', educationHeading:'EDUCATION', skillsHeading:'SKILLS', languagesHeading:'LANGUAGES', certificatesHeading:'CERTIFICATES AND COURSES', finalPdfTitle:'Your final PDF, without a watermark.', finalPdfDescription:'Check your details before moving to the payment step.', priceLabel:'Price per CV', unlockButton:'Unlock PDF · 40 MT', paymentNote:'M-Pesa and e-Mola · payment confirmation required', footerText:'© 2026 CVFLASH · Made for Mozambique 🇲🇿', phName:'e.g. Ana Maria João', phRole:'e.g. Administrative assistant', phEmail:'name@email.com', phPhone:'+258 8X XXX XXXX', phLocation:'City, Mozambique', phSummary:'Briefly describe yourself and your career goals...', phExperience:'Company, role, dates and key responsibilities...', phEducation:'Institution, course and year...', phSkills:'e.g. Communication, Excel, teamwork...', phLanguages:'e.g. Portuguese — fluent; English — basic', phCertificates:'List only courses and certificates you have completed.',
+    intro:'Hello! I am the CVFLASH smart assistant. I will help you build a professional CV step by step. Answer in your own words, ask for help or correct any information. To begin, what is your full name?',
+    consentRequired:'Before using the assistant, read the privacy information and tick the consent box to allow your text to be sent to Google Gemini.',
+    networkError:'I could not connect to the assistant. Check your connection and try again. Your answer has been kept in the text box.',
+    reviewStart:'We have collected the main information. I will now review and organize your CV.', reviewLoading:'Reviewing your CV with AI…', reviewSuccess:'CV organized! I corrected the writing and improved its presentation without inventing information. Review the fields before continuing.',
+    reviewError:'Could not connect to the AI. Check whether GEMINI_API_KEY is configured in Vercel. Your details are still filled in and can be edited manually.',
+    missingFields:'To complete your CV, provide your name, target role, education, experience (or write “No professional experience”) and skills.',
+    noContent:'Fill in some CV fields first.', organizing:'Organizing…', finishButtonIdle:'Finish and organize CV →', photoBadType:'Unsupported format. Use JPG, PNG or WEBP.', photoTooLarge:'The image must be no larger than 5 MB.', photoReady:'Photograph added successfully.', photoReadError:'Could not read the photograph. Please try again.', photoDefault:'Choose a clear head-and-shoulders photograph.',
+    previewName:'YOUR FULL NAME', previewRole:'Your professional field', previewContact:'email · phone · location', previewSummary:'Your professional summary will appear here.', previewExperience:'Add your work experience.', previewEducation:'Your education will appear here.', previewSkills:'Your skills will appear here.', previewLanguages:'Your languages will appear here.', previewCertificates:'Your certificates will appear here.'
+  }
+};
+
+function t(key) { return (I18N[currentLanguage] && I18N[currentLanguage][key]) || I18N.pt[key] || key; }
+function applyTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(element => {
+    const key = element.dataset.i18n;
+    if (key === 'creatorTitle') element.innerHTML = t(key);
+    else element.textContent = t(key);
+  });
+  const input = document.getElementById('chatInput');
+  if (input) input.placeholder = t('chatPlaceholder');
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(element => { element.placeholder = t(element.dataset.i18nPlaceholder); });
+  document.querySelectorAll('.lang').forEach(button => {
+    const active = button.dataset.lang === currentLanguage;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  const modelLabel = document.getElementById('selectedModelLabel');
+  if (modelLabel) modelLabel.textContent = t(selectedModel);
+  updatePreview();
+}
+
+function selectModel(model, scroll = true) {
+  if (!['classic', 'executive', 'corporate'].includes(model)) return;
+  selectedModel = model;
+  document.querySelectorAll('.model-card,.create-model-option').forEach(card => {
+    const active = card.dataset.model === model;
+    card.classList.toggle('selected', active);
+    card.setAttribute('aria-pressed', String(active));
+  });
+  const paper = document.getElementById('previewPaper');
+  if (paper) paper.dataset.model = model;
+  const label = document.getElementById('selectedModelLabel');
+  if (label) label.textContent = t(model);
+  updatePreview();
+  const preview = document.getElementById('preview');
+  if (scroll && preview) preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function setTab(tab) {
+  if (!['assistant', 'manual'].includes(tab)) return;
+  document.querySelectorAll('.tab').forEach(button => {
+    const active = button.dataset.tab === tab;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-selected', String(active));
+  });
+  document.querySelectorAll('.panel').forEach(panel => panel.classList.toggle('active', panel.id === tab + 'Panel'));
+}
+
+function setLanguage(language) {
+  if (!['pt', 'en'].includes(language) || language === currentLanguage) return;
+  currentLanguage = language;
+  document.documentElement.lang = language;
+  applyTranslations();
+  addMessage('bot', language === 'pt' ? 'Idioma alterado. Continuamos a construir o teu currículo.' : 'Language changed. Let’s continue building your CV.');
+}
+
+function addMessage(type, text) {
+  const box = document.getElementById('chatMessages');
+  if (!box) return null;
+  const element = document.createElement('div');
+  element.className = 'message ' + type;
+  element.textContent = String(text || '');
+  box.appendChild(element);
+  box.scrollTop = box.scrollHeight;
+  return element;
+}
+
+function fillFormField(key, value) {
+  if (!FIELD_KEYS.includes(key) || typeof value !== 'string') return;
+  answers[key] = value.trim();
+  const input = document.querySelector(`#cvForm [name="${key}"]`);
+  if (input) input.value = value.trim();
+  updateProgress();
+}
+
+function syncFormToPreview() {
+  const form = document.getElementById('cvForm');
+  FIELD_KEYS.forEach(key => {
+    const element = form && form.elements.namedItem(key);
+    if (element) answers[key] = String(element.value || '').trim();
+  });
+  updatePreview();
+  updateProgress();
+}
+
+function resetBot() {
+  chatHistory = [];
+  FIELD_KEYS.forEach(key => fillFormField(key, ''));
+  const box = document.getElementById('chatMessages');
+  if (box) box.innerHTML = '';
+  addMessage('bot', t('intro'));
+  updatePreview();
+  updateProgress();
+}
+
+function hasAIConsent() {
+  const checkbox = document.getElementById('aiConsent');
+  return Boolean(checkbox && checkbox.checked);
+}
+
+function updateProgress() {
+  const completed = REQUIRED_CHAT_FIELDS.filter(key => Boolean(String(answers[key] || '').trim())).length;
+  const label = document.getElementById('progressLabel');
+  const bar = document.getElementById('progressBar');
+  if (label) label.textContent = `${completed} de 5 ${t('progressUnit')}`;
+  if (bar) bar.style.width = `${completed / REQUIRED_CHAT_FIELDS.length * 100}%`;
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const send = document.querySelector('.send-btn');
+  const value = input ? input.value.trim() : '';
+  if (!value || botBusy) return;
+  if (!hasAIConsent()) {
+    addMessage('bot', t('consentRequired'));
+    document.getElementById('aiConsentPanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const userMessage = addMessage('user', value);
+  chatHistory.push({ role: 'user', content: value });
+  if (input) input.value = '';
+  botBusy = true;
+  if (send) send.disabled = true;
+  if (input) input.disabled = true;
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'assistant', consent: hasAIConsent(), language: currentLanguage, model: selectedModel, message: value, history: chatHistory.slice(-16), fields: answers })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Assistant unavailable');
+    if (data.fields && typeof data.fields === 'object') {
+      FIELD_KEYS.forEach(key => {
+        const valueFromAI = data.fields[key];
+        if (typeof valueFromAI === 'string' && valueFromAI.trim()) fillFormField(key, valueFromAI);
+      });
+    }
+    const reply = typeof data.reply === 'string' && data.reply.trim() ? data.reply.trim() : (currentLanguage === 'pt' ? 'Obrigado. Vamos continuar a completar o teu currículo.' : 'Thank you. Let’s continue completing your CV.');
+    addMessage('bot', reply);
+    chatHistory.push({ role: 'assistant', content: reply });
+    updatePreview();
+    if (data.ready === true) {
+      addMessage('bot', t('reviewStart'));
+      botBusy = false;
+      if (input) input.disabled = false;
+      if (send) send.disabled = false;
+      await organizeCV('chat');
+    }
+  } catch (error) {
+    console.error('CVFLASH assistant error:', error);
+    if (userMessage) userMessage.remove();
+    if (chatHistory.length && chatHistory[chatHistory.length - 1].role === 'user') chatHistory.pop();
+    if (input) input.value = value;
+    addMessage('bot', t('networkError'));
+  } finally {
+    botBusy = false;
+    if (send) send.disabled = false;
+    if (input) { input.disabled = false; input.focus(); }
+  }
+}
+
+async function finishBot() { await organizeCV('chat'); }
+
+async function organizeCV(source = 'manual') {
+  if (botBusy) return;
+  if (!hasAIConsent()) {
+    alert(t('consentRequired'));
+    document.getElementById('aiConsentPanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  readForm();
+  if (!Object.values(answers).some(value => value.trim())) {
+    alert(t('noContent'));
+    return;
+  }
+  const missing = REQUIRED_CHAT_FIELDS.filter(key => !answers[key].trim());
+  if (missing.length) {
+    alert(t('missingFields'));
+    return;
+  }
+
+  botBusy = true;
+  const send = document.querySelector('.send-btn');
+  const finishButton = document.getElementById('finishFormBtn');
+  if (send) send.disabled = true;
+  if (finishButton) { finishButton.disabled = true; finishButton.textContent = t('organizing'); }
+  if (source === 'chat') addMessage('bot', t('reviewLoading'));
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'format', consent: hasAIConsent(), language: currentLanguage, model: selectedModel, fields: answers })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Gemini review unavailable');
+    if (data.fields && typeof data.fields === 'object') {
+      FIELD_KEYS.forEach(key => {
+        if (typeof data.fields[key] === 'string' && data.fields[key].trim()) fillFormField(key, data.fields[key]);
+      });
+    }
+    if (source === 'chat') addMessage('bot', t('reviewSuccess'));
+    else alert(t('reviewSuccess'));
+  } catch (error) {
+    console.error('CVFLASH review error:', error);
+    if (source === 'chat') addMessage('bot', t('reviewError'));
+    else alert(t('reviewError'));
+  } finally {
+    syncFormToPreview();
+    const preview = document.getElementById('preview');
+    if (preview) preview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    botBusy = false;
+    if (send) send.disabled = false;
+    if (finishButton) { finishButton.disabled = false; finishButton.textContent = t('finishButtonIdle'); }
+  }
+}
+
+function readForm() {
+  const form = document.getElementById('cvForm');
+  FIELD_KEYS.forEach(key => {
+    const field = form && form.elements.namedItem(key);
+    if (field && field.type !== 'file') answers[key] = String(field.value || '').trim();
+  });
+}
+
+function updatePreview() {
+  readForm();
+  const get = (key, placeholder) => answers[key] || placeholder;
+  const paper = document.getElementById('previewPaper');
+  if (paper) paper.dataset.model = selectedModel;
+  const text = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
+  text('pName', get('name', t('previewName')).toUpperCase());
+  text('pRole', get('role', t('previewRole')));
+  text('pContact', [answers.email, answers.phone, answers.location].filter(Boolean).join(' · ') || t('previewContact'));
+  text('pSummary', get('summary', t('previewSummary')));
+  text('pExperience', get('experience', t('previewExperience')));
+  text('pEducation', get('education', t('previewEducation')));
+  text('pSkills', get('skills', t('previewSkills')));
+  text('pLanguages', get('languages', t('previewLanguages')));
+  text('pCertificates', get('certificates', t('previewCertificates')));
+  const photo = document.getElementById('pPhoto');
+  if (photo) {
+    if (cvPhotoData && (selectedModel === 'executive' || selectedModel === 'corporate')) {
+      photo.src = cvPhotoData;
+      photo.hidden = false;
+    } else {
+      photo.removeAttribute('src');
+      photo.hidden = true;
+    }
+  }
+}
+
+function handlePhotoUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  const status = document.getElementById(event.target.id === 'chatPhoto' ? 'chatPhotoStatus' : 'photoStatus');
+  if (!file) {
+    cvPhotoData = '';
+    if (status) status.textContent = t('photoDefault');
+    updatePreview();
+    return;
+  }
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+    event.target.value = '';
+    if (status) status.textContent = t('photoBadType');
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    event.target.value = '';
+    if (status) status.textContent = t('photoTooLarge');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const image = new Image();
+    image.onload = () => {
+      const maxWidth = 900;
+      const maxHeight = 1100;
+      const scale = Math.min(1, maxWidth / image.width, maxHeight / image.height);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext('2d');
+      if (!context) {
+        cvPhotoData = String(reader.result || '');
+      } else {
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        cvPhotoData = canvas.toDataURL('image/jpeg', 0.86);
+      }
+      if (status) status.textContent = t('photoReady');
+      updatePreview();
+    };
+    image.onerror = () => { if (status) status.textContent = t('photoReadError'); };
+    image.src = String(reader.result || '');
+  };
+  reader.onerror = () => { if (status) status.textContent = t('photoReadError'); };
+  reader.readAsDataURL(file);
+}
+
+// O bloco de pagamento é mantido como demonstração até à última fase do projecto.
+function openPayment() { updatePreview(); document.getElementById('paymentModal').classList.add('show'); document.getElementById('paymentModal').setAttribute('aria-hidden', 'false'); }
+function closePayment() { document.getElementById('paymentModal').classList.remove('show'); document.getElementById('paymentModal').setAttribute('aria-hidden', 'true'); }
+function selectPayment(method, element) { paymentMethod = method; document.querySelectorAll('.payment-option').forEach(option => option.classList.remove('chosen')); element.classList.add('chosen'); document.getElementById('payBtn').disabled = false; document.getElementById('payBtn').textContent = 'Continuar com ' + method; }
+function requestPayment() { const phone = document.getElementById('paymentPhone').value.trim(); if (!phone) { alert('Introduz o número usado no pagamento.'); return; } alert('Demonstração: a integração de ' + paymentMethod + ' ainda não está configurada. Não foi iniciado nem confirmado qualquer pagamento. O PDF continuará bloqueado até existir confirmação real.'); }
+
+async function downloadCleanPDF() {
+  if (!paymentVerified) {
     alert('O download ainda está bloqueado. Primeiro é necessário confirmar o pagamento de 40 MT no servidor.');
     return;
   }
-  if(typeof window.html2pdf!=='function'){
+  if (typeof window.html2pdf !== 'function') {
     alert('Não foi possível carregar o gerador de PDF. Verifica a ligação à internet e tenta novamente.');
     return;
   }
   updatePreview();
-  const source=document.getElementById('previewPaper');
-  const clone=source.cloneNode(true);
-  clone.id='cvflashPdfExport';
+  const source = document.getElementById('previewPaper');
+  const clone = source.cloneNode(true);
+  clone.id = 'cvflashPdfExport';
   clone.classList.add('pdf-export');
-  clone.dataset.model=selectedModel;
-  clone.querySelectorAll('.big-watermark').forEach(node=>node.remove());
-  clone.querySelectorAll('[data-preview-only]').forEach(node=>node.remove());
-  const host=document.createElement('div');
-  host.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1;';
+  clone.dataset.model = selectedModel;
+  clone.style.width = '734px';
+  clone.style.maxWidth = 'none';
+  clone.style.minHeight = '1038px';
+  clone.querySelectorAll('.big-watermark,[data-preview-only]').forEach(node => node.remove());
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:-10000px;top:0;width:734px;background:#fff;z-index:-1;';
   host.appendChild(clone);
   document.body.appendChild(host);
-  const safeName=(answers.name||'curriculo').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'curriculo';
-  const button=document.getElementById('downloadPdfBtn');
-  if(button){button.disabled=true;button.textContent='A preparar PDF…';}
-  try{
-    await document.fonts.ready;
+  const safeName = (answers.name || 'curriculo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'curriculo';
+  const button = document.getElementById('downloadPdfBtn');
+  if (button) { button.disabled = true; button.textContent = 'A preparar PDF…'; }
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
     await window.html2pdf().set({
-      margin:[8,8,8,8],
-      filename:'CVFLASH-'+safeName+'.pdf',
-      image:{type:'jpeg',quality:0.98},
-      html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:794},
-      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
-      pagebreak:{mode:['css','legacy']}
+      margin: [8, 8, 8, 8],
+      filename: 'CVFLASH-' + safeName + '.pdf',
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, windowWidth: 734 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'] }
     }).from(clone).save();
-  }catch(error){
-    console.error('PDF export failed:',error);
+  } catch (error) {
+    console.error('PDF export failed:', error);
     alert('Ocorreu um erro ao gerar o PDF. Tenta novamente.');
-  }finally{
+  } finally {
     host.remove();
-    if(button){button.disabled=false;button.textContent='Descarregar PDF sem marca de água ↓';}
+    if (button) { button.disabled = false; button.textContent = 'Descarregar PDF sem marca de água ↓'; }
   }
 }
 
-document.getElementById('paymentModal').addEventListener('click',e=>{if(e.target.id==='paymentModal')closePayment();});
-document.addEventListener('DOMContentLoaded',()=>{selectModel('classic');resetBot();updatePreview();document.querySelectorAll('#cvForm input:not([type=file]),#cvForm textarea').forEach(el=>el.addEventListener('input',updatePreview));const photoInput=document.getElementById('cvPhoto');if(photoInput)photoInput.addEventListener('change',handlePhotoUpload);const chatPhoto=document.getElementById('chatPhoto');if(chatPhoto)chatPhoto.addEventListener('change',event=>{handlePhotoUpload(event);const status=document.getElementById('chatPhotoStatus');if(status)status.textContent=cvPhotoData?'Fotografia adicionada.':'Opcional · Executivo e Corporativo';const formPhoto=document.getElementById('cvPhoto');if(formPhoto&&event.target.files&&event.target.files[0]){try{const transfer=new DataTransfer();transfer.items.add(event.target.files[0]);formPhoto.files=transfer.files;}catch(_){}}});});
+function initializePhotoInputs() {
+  const manualPhoto = document.getElementById('cvPhoto');
+  const chatPhoto = document.getElementById('chatPhoto');
+  if (manualPhoto) manualPhoto.addEventListener('change', handlePhotoUpload);
+  if (chatPhoto) chatPhoto.addEventListener('change', event => {
+    handlePhotoUpload(event);
+    const manual = document.getElementById('cvPhoto');
+    if (manual && event.target.files && event.target.files[0]) {
+      try { const transfer = new DataTransfer(); transfer.items.add(event.target.files[0]); manual.files = transfer.files; } catch (_) { /* Preview still works if file transfer is unavailable. */ }
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  applyTranslations();
+  selectModel('classic', false);
+  resetBot();
+  updatePreview();
+  updateProgress();
+  const form = document.getElementById('cvForm');
+  if (form) form.querySelectorAll('input:not([type=file]),textarea').forEach(element => element.addEventListener('input', () => { syncFormToPreview(); }));
+  initializePhotoInputs();
+  const modal = document.getElementById('paymentModal');
+  if (modal) modal.addEventListener('click', event => { if (event.target.id === 'paymentModal') closePayment(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closePayment(); });
+});
