@@ -6,7 +6,8 @@ let paymentMethod = '';
 // Mantido bloqueado até existir confirmação real no servidor. A integração será tratada na última etapa.
 const paymentVerified = false;
 const FIELD_KEYS = ['name', 'role', 'email', 'phone', 'location', 'summary', 'experience', 'education', 'skills', 'languages', 'certificates'];
-const REQUIRED_CHAT_FIELDS = ['name', 'role', 'education', 'experience', 'skills'];
+const REQUIRED_CHAT_FIELDS = ['name', 'role', 'education', 'experience', 'skills', 'languages', 'certificates'];
+const REQUIRED_MANUAL_FIELDS = ['name', 'role', 'education', 'experience', 'skills'];
 const answers = Object.fromEntries(FIELD_KEYS.map(key => [key, '']));
 let cvPhotoData = '';
 let botBusy = false;
@@ -17,28 +18,26 @@ const I18N = {
     creatorBadge:'CRIADOR DE CURRÍCULOS', backHome:'← Voltar à página inicial', creatorEyebrow:'ÁREA DE CRIAÇÃO',
     creatorTitle:'Vamos construir o teu <em>currículo.</em>', creatorDescription:'Conversa com o assistente ou preenche os teus dados manualmente. Acompanha a pré-visualização e prepara o teu PDF.',
     builderBadge:'CRIADOR DE CURRÍCULOS', chooseModel:'1. Escolhe o modelo', changeModel:'Podes alterar a qualquer momento.', classic:'Clássico', classicDesc:'Tradicional', executive:'Executivo', executiveDesc:'Moderno', corporate:'Corporativo', corporateDesc:'Versátil',
-    consentTitle:'Privacidade e utilização da IA', consentText:'Autorizo o envio dos textos que fornecer à Google Gemini para ajudar a construir e rever o meu currículo. A fotografia não é enviada à IA.', privacyLink:'Ler política de privacidade', assistantTab:'✧ Assistente IA', manualTab:'☷ Preencher manualmente', progressTitle:'Progresso do currículo', progressUnit:'etapas',
+    privacyLink:'Política de privacidade', assistantTab:'✧ Assistente IA', manualTab:'☷ Preencher manualmente', progressTitle:'Progresso do currículo', progressUnit:'etapas',
     assistantName:'Assistente IA CVFLASH', assistantSubtitle:'Conversa inteligente, guiada e focada no teu currículo.', chatPlaceholder:'Escreve a tua resposta...', addPhoto:'＋ Adicionar fotografia', photoOptional:'Opcional · Executivo e Corporativo', chatHint:'Podes responder naturalmente, pedir ajuda e corrigir informações. O assistente mantém a conversa focada no teu currículo.',
     fullName:'Nome completo', targetRole:'Área / profissão pretendida', emailLabel:'Email', phoneLabel:'Telefone', locationLabel:'Localização', photoLabel:'Fotografia profissional', photoHelp:'Opcional · disponível nos modelos Executivo e Corporativo', photoInstructions:'Escolhe uma fotografia nítida, de rosto e ombros.', summaryLabel:'Resumo profissional', experienceLabel:'Experiência profissional', experienceHelp:'Se nunca trabalhaste, escreve: Sem experiência profissional.', educationLabel:'Formação académica', skillsLabel:'Competências', languagesLabel:'Idiomas', certificatesLabel:'Certificados e cursos adicionais', formHint:'Revê os teus dados. A IA pode corrigir e organizar o texto sem inventar informações.', finishButton:'Finalizar e organizar currículo →',
     previewEyebrow:'2. PRÉ-VISUALIZAÇÃO', previewTitle:'O teu currículo em tempo real', previewTag:'PRÉVIA ·', watermarkLabel:'COM MARCA DE ÁGUA', profileHeading:'PERFIL PROFISSIONAL', experienceHeading:'EXPERIÊNCIA PROFISSIONAL', educationHeading:'FORMAÇÃO ACADÉMICA', skillsHeading:'COMPETÊNCIAS', languagesHeading:'IDIOMAS', certificatesHeading:'CERTIFICADOS E CURSOS', finalPdfTitle:'O teu PDF final, sem marca de água.', finalPdfDescription:'Confere os teus dados antes de avançar para a etapa de pagamento.', priceLabel:'Preço por currículo', unlockButton:'Desbloquear PDF · 40 MT', paymentNote:'M-Pesa e e-Mola · confirmação de pagamento necessária', footerText:'© 2026 CVFLASH · Feito para Moçambique 🇲🇿', phName:'Ex.: Ana Maria João', phRole:'Ex.: Assistente administrativa', phEmail:'name@email.com', phPhone:'+258 8X XXX XXXX', phLocation:'Cidade, Moçambique', phSummary:'Fala brevemente sobre ti e os teus objectivos...', phExperience:'Empresa, cargo, período e principais responsabilidades...', phEducation:'Instituição, curso e ano...', phSkills:'Ex.: Comunicação, Excel, trabalho em equipa...', phLanguages:'Ex.: Português — fluente; Inglês — básico', phCertificates:'Indica apenas formações e certificados que concluíste.',
     intro:'Olá! Sou o assistente inteligente do CVFLASH. Vou ajudar-te a construir um currículo profissional, passo a passo. Podes responder com as tuas próprias palavras, pedir ajuda ou corrigir qualquer informação. Para começarmos, qual é o teu nome completo?',
-    consentRequired:'Antes de usar o assistente, lê a informação de privacidade e assinala a autorização para enviar os textos à Google Gemini.',
     networkError:'Não consegui ligar ao assistente neste momento. Verifica a ligação e tenta novamente. A tua resposta foi mantida na caixa de texto.',
     reviewStart:'Já reunimos as informações principais. Vou agora rever e organizar o teu currículo.', reviewLoading:'A rever o teu currículo com IA…', reviewSuccess:'Currículo organizado! Corrigi a escrita e melhorei a apresentação sem inventar informações. Revê os campos antes de continuar.',
     reviewError:'Não foi possível ligar à IA. Confirma se a chave GEMINI_API_KEY está configurada na Vercel. Os teus dados continuam preenchidos e podes editá-los manualmente.',
-    missingFields:'Para concluir um currículo completo, preenche o nome, a área pretendida, a formação, a experiência (ou escreve “Sem experiência profissional”) e as competências.',
+    missingFields:'Para concluir o currículo, precisamos do nome, área pretendida, formação, experiência (ou “Sem experiência profissional”), competências, idiomas e certificados (ou confirma que não tens certificados).',
     noContent:'Preenche primeiro alguns campos do currículo.', organizing:'A organizar…', finishButtonIdle:'Finalizar e organizar currículo →', photoBadType:'Formato não suportado. Usa JPG, PNG ou WEBP.', photoTooLarge:'A imagem deve ter no máximo 5 MB.', photoReady:'Fotografia adicionada com sucesso.', photoReadError:'Não foi possível ler a fotografia. Tenta novamente.', photoDefault:'Escolhe uma fotografia nítida, de rosto e ombros.',
     previewName:'O TEU NOME COMPLETO', previewRole:'A tua área profissional', previewContact:'email · telefone · localização', previewSummary:'O teu resumo profissional aparecerá aqui.', previewExperience:'Adiciona a tua experiência profissional.', previewEducation:'A tua formação académica aparecerá aqui.', previewSkills:'As tuas competências aparecerão aqui.', previewLanguages:'Os teus idiomas aparecerão aqui.', previewCertificates:'Os teus certificados aparecerão aqui.'
   },
   en: {
     creatorBadge:'CV CREATOR', backHome:'← Back to home page', creatorEyebrow:'CREATION AREA', creatorTitle:'Let’s build your <em>CV.</em>', creatorDescription:'Chat with the assistant or enter your details manually. Follow the live preview and prepare your PDF.',
     builderBadge:'CV CREATOR', chooseModel:'1. Choose a template', changeModel:'You can change it at any time.', classic:'Classic', classicDesc:'Traditional', executive:'Executive', executiveDesc:'Modern', corporate:'Corporate', corporateDesc:'Versatile',
-    consentTitle:'Privacy and AI use', consentText:'I agree that the text I provide may be sent to Google Gemini to help build and review my CV. My photograph is not sent to the AI.', privacyLink:'Read privacy policy', assistantTab:'✧ AI assistant', manualTab:'☷ Fill in manually', progressTitle:'CV progress', progressUnit:'steps',
+    privacyLink:'Privacy policy', assistantTab:'✧ AI assistant', manualTab:'☷ Fill in manually', progressTitle:'CV progress', progressUnit:'steps',
     assistantName:'CVFLASH AI assistant', assistantSubtitle:'A guided, intelligent conversation focused on your CV.', chatPlaceholder:'Type your answer...', addPhoto:'＋ Add photograph', photoOptional:'Optional · Executive and Corporate', chatHint:'Answer naturally, ask for help and correct information. The assistant will keep the conversation focused on your CV.',
     fullName:'Full name', targetRole:'Target role / profession', emailLabel:'Email', phoneLabel:'Phone', locationLabel:'Location', photoLabel:'Professional photograph', photoHelp:'Optional · available in Executive and Corporate templates', photoInstructions:'Choose a clear head-and-shoulders photograph.', summaryLabel:'Professional summary', experienceLabel:'Work experience', experienceHelp:'If you have never worked, write: No professional experience.', educationLabel:'Education', skillsLabel:'Skills', languagesLabel:'Languages', certificatesLabel:'Certificates and additional courses', formHint:'Review your details. AI can correct and organize the text without inventing information.', finishButton:'Finish and organize CV →',
     previewEyebrow:'2. LIVE PREVIEW', previewTitle:'Your CV in real time', previewTag:'PREVIEW ·', watermarkLabel:'WITH WATERMARK', profileHeading:'PROFESSIONAL PROFILE', experienceHeading:'WORK EXPERIENCE', educationHeading:'EDUCATION', skillsHeading:'SKILLS', languagesHeading:'LANGUAGES', certificatesHeading:'CERTIFICATES AND COURSES', finalPdfTitle:'Your final PDF, without a watermark.', finalPdfDescription:'Check your details before moving to the payment step.', priceLabel:'Price per CV', unlockButton:'Unlock PDF · 40 MT', paymentNote:'M-Pesa and e-Mola · payment confirmation required', footerText:'© 2026 CVFLASH · Made for Mozambique 🇲🇿', phName:'e.g. Ana Maria João', phRole:'e.g. Administrative assistant', phEmail:'name@email.com', phPhone:'+258 8X XXX XXXX', phLocation:'City, Mozambique', phSummary:'Briefly describe yourself and your career goals...', phExperience:'Company, role, dates and key responsibilities...', phEducation:'Institution, course and year...', phSkills:'e.g. Communication, Excel, teamwork...', phLanguages:'e.g. Portuguese — fluent; English — basic', phCertificates:'List only courses and certificates you have completed.',
     intro:'Hello! I am the CVFLASH smart assistant. I will help you build a professional CV step by step. Answer in your own words, ask for help or correct any information. To begin, what is your full name?',
-    consentRequired:'Before using the assistant, read the privacy information and tick the consent box to allow your text to be sent to Google Gemini.',
     networkError:'I could not connect to the assistant. Check your connection and try again. Your answer has been kept in the text box.',
     reviewStart:'We have collected the main information. I will now review and organize your CV.', reviewLoading:'Reviewing your CV with AI…', reviewSuccess:'CV organized! I corrected the writing and improved its presentation without inventing information. Review the fields before continuing.',
     reviewError:'Could not connect to the AI. Check whether GEMINI_API_KEY is configured in Vercel. Your details are still filled in and can be edited manually.',
@@ -137,21 +136,19 @@ function resetBot() {
   FIELD_KEYS.forEach(key => fillFormField(key, ''));
   const box = document.getElementById('chatMessages');
   if (box) box.innerHTML = '';
-  addMessage('bot', t('intro'));
+  const openingMessage = t('intro');
+  addMessage('bot', openingMessage);
+  chatHistory.push({ role: 'assistant', content: openingMessage });
   updatePreview();
   updateProgress();
 }
 
-function hasAIConsent() {
-  const checkbox = document.getElementById('aiConsent');
-  return Boolean(checkbox && checkbox.checked);
-}
 
 function updateProgress() {
   const completed = REQUIRED_CHAT_FIELDS.filter(key => Boolean(String(answers[key] || '').trim())).length;
   const label = document.getElementById('progressLabel');
   const bar = document.getElementById('progressBar');
-  if (label) label.textContent = `${completed} de 5 ${t('progressUnit')}`;
+  if (label) label.textContent = currentLanguage === 'pt' ? `${completed} de 7 etapas` : `${completed} of 7 steps`;
   if (bar) bar.style.width = `${completed / REQUIRED_CHAT_FIELDS.length * 100}%`;
 }
 
@@ -160,12 +157,6 @@ async function sendChat() {
   const send = document.querySelector('.send-btn');
   const value = input ? input.value.trim() : '';
   if (!value || botBusy) return;
-  if (!hasAIConsent()) {
-    addMessage('bot', t('consentRequired'));
-    document.getElementById('aiConsentPanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return;
-  }
-
   const userMessage = addMessage('user', value);
   chatHistory.push({ role: 'user', content: value });
   if (input) input.value = '';
@@ -176,7 +167,7 @@ async function sendChat() {
     const response = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'assistant', consent: hasAIConsent(), language: currentLanguage, model: selectedModel, message: value, history: chatHistory.slice(-16), fields: answers })
+      body: JSON.stringify({ action: 'assistant', language: currentLanguage, model: selectedModel, message: value, history: chatHistory.slice(-16), fields: answers })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Assistant unavailable');
@@ -214,17 +205,13 @@ async function finishBot() { await organizeCV('chat'); }
 
 async function organizeCV(source = 'manual') {
   if (botBusy) return;
-  if (!hasAIConsent()) {
-    alert(t('consentRequired'));
-    document.getElementById('aiConsentPanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return;
-  }
   readForm();
   if (!Object.values(answers).some(value => value.trim())) {
     alert(t('noContent'));
     return;
   }
-  const missing = REQUIRED_CHAT_FIELDS.filter(key => !answers[key].trim());
+  const requiredForSource = source === 'chat' ? REQUIRED_CHAT_FIELDS : REQUIRED_MANUAL_FIELDS;
+  const missing = requiredForSource.filter(key => !answers[key].trim());
   if (missing.length) {
     alert(t('missingFields'));
     return;
@@ -241,7 +228,7 @@ async function organizeCV(source = 'manual') {
     const response = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'format', consent: hasAIConsent(), language: currentLanguage, model: selectedModel, fields: answers })
+      body: JSON.stringify({ action: 'format', language: currentLanguage, model: selectedModel, fields: answers })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Gemini review unavailable');
