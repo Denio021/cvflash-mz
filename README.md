@@ -13,13 +13,15 @@ A chave Gemini deve ficar apenas nas variáveis de ambiente da Vercel. Nunca a c
 ## Funcionalidades actuais
 - Página de apresentação (`index.html`) separada da área de criação (`criar/index.html`).
 - Assistente Gemini com conversa guiada e natural, uma pergunta de cada vez.
+- Recolha obrigatória de nome, área pretendida, formação, experiência, competências, idiomas e certificados (ou confirmação explícita de que não possui).
+- Correcção ortográfica e gramatical durante a recolha e na revisão final, sem alterar factos ou dados de identidade.
 - Estado completo do currículo enviado em cada turno para reduzir repetições e perda de contexto.
 - Formulário manual alternativo.
 - Campos para nome, área pretendida, contactos, localização, resumo, experiência, formação, competências, idiomas e certificados.
 - Português e inglês na área de criação.
 - Três modelos: Clássico, Executivo e Corporativo.
 - Fotografia opcional, redimensionada no navegador; não é enviada à Gemini.
-- Consentimento explícito antes de enviar texto à Gemini API.
+- O assistente utiliza a Gemini API quando o cliente escolhe a conversa inteligente; a informação sobre tratamento de dados permanece na política de privacidade, sem caixa de consentimento a bloquear a conversa.
 - Política de privacidade inicial em `/privacidade/`.
 - Pré-visualização e indicador de progresso.
 - Revisão de texto por IA sem autorização para inventar factos.
