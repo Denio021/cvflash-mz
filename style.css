@@ -134,3 +134,107 @@
 .preview-paper[data-model="executive"] .preview-content{grid-template-rows:auto auto auto auto auto auto auto auto auto auto}
 .preview-paper[data-model="executive"] .preview-content:before{bottom:-170px}
 .field-help{display:block;font-size:10px;line-height:1.5;color:#859087;font-weight:400;margin-top:5px}
+
+
+/* CVFLASH correction 2026-12-15: stabilize Executive preview and PDF layout. */
+.preview-paper[data-model="executive"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 760px;
+  padding: 36px 42px !important;
+  border-top: 10px solid #263f36;
+  overflow: hidden;
+}
+.preview-paper[data-model="executive"] .preview-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+  grid-template-rows: repeat(10, auto);
+  column-gap: 26px;
+  row-gap: 0;
+  align-content: start;
+  align-items: start;
+  min-height: 650px;
+}
+.preview-paper[data-model="executive"] .preview-content::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  left: -42px;
+  top: 105px;
+  bottom: -80px;
+  width: calc(34% + 12px);
+  background: #263f36;
+}
+.preview-paper[data-model="executive"] .preview-content > * {
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+.preview-paper[data-model="executive"] .preview-name {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  color: #263f36;
+  font-size: 25px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.preview-paper[data-model="executive"] .preview-role {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  color: #738d55;
+  margin: 7px 0 22px;
+}
+.preview-paper[data-model="executive"] .cv-photo {
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: center;
+  width: 104px;
+  height: 124px;
+  object-fit: cover;
+  margin: 0 0 15px;
+}
+.preview-paper[data-model="executive"] #pContact {
+  grid-column: 1;
+  grid-row: 4;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1.65;
+  padding: 0 7px 15px;
+  overflow-wrap: anywhere;
+}
+.preview-paper[data-model="executive"] .preview-content hr { display: none; }
+.preview-paper[data-model="executive"] .preview-content h4 {
+  font-size: 9px;
+  letter-spacing: .5px;
+  line-height: 1.35;
+  margin: 12px 0 6px;
+}
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(1) { grid-column: 2; grid-row: 3; color: #738d55; }
+.preview-paper[data-model="executive"] #pSummary { grid-column: 2; grid-row: 4; color: #58665e; }
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(2) { grid-column: 2; grid-row: 5; color: #738d55; }
+.preview-paper[data-model="executive"] #pExperience { grid-column: 2; grid-row: 6; color: #58665e; }
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(3) { grid-column: 1; grid-row: 5; color: #dce9d2; }
+.preview-paper[data-model="executive"] #pEducation { grid-column: 1; grid-row: 6; color: #fff; }
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(4) { grid-column: 1; grid-row: 7; color: #dce9d2; }
+.preview-paper[data-model="executive"] #pSkills { grid-column: 1; grid-row: 8; color: #fff; }
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(5) { grid-column: 2; grid-row: 7; color: #738d55; }
+.preview-paper[data-model="executive"] #pLanguages { grid-column: 2; grid-row: 8; color: #58665e; }
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(6) { grid-column: 2; grid-row: 9; color: #738d55; }
+.preview-paper[data-model="executive"] #pCertificates { grid-column: 2; grid-row: 10; color: #58665e; }
+.preview-paper[data-model="executive"] .preview-content p {
+  min-width: 0;
+  font-size: 10px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.preview-paper.pdf-export[data-model="executive"] { padding: 36px 42px !important; }
+.preview-paper.pdf-export[data-model="executive"] .preview-content { min-height: 650px; }
+@media (max-width: 650px) {
+  .preview-paper[data-model="executive"] { padding: 28px 24px !important; }
+  .preview-paper[data-model="executive"] .preview-content { column-gap: 14px; grid-template-columns: minmax(0, 34%) minmax(0, 1fr); }
+  .preview-paper[data-model="executive"] .preview-content::before { left: -24px; width: calc(34% + 8px); }
+  .preview-paper[data-model="executive"] .cv-photo { width: 78px; height: 94px; }
+}

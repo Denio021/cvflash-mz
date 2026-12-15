@@ -361,7 +361,9 @@ async function downloadCleanPDF() {
   clone.style.minHeight = '1038px';
   clone.querySelectorAll('.big-watermark,[data-preview-only]').forEach(node => node.remove());
   const host = document.createElement('div');
-  host.style.cssText = 'position:fixed;left:-10000px;top:0;width:734px;background:#fff;z-index:-1;';
+  // Keep the export tree in the document for layout calculation, but invisible
+  // in the live page. html2canvas makes its own clone; onclone reveals it there.
+  host.style.cssText = 'position:fixed;left:0;top:0;width:734px;background:#fff;opacity:0;pointer-events:none;z-index:-1;';
   host.appendChild(clone);
   document.body.appendChild(host);
   const safeName = (answers.name || 'curriculo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'curriculo';
@@ -373,7 +375,31 @@ async function downloadCleanPDF() {
       margin: [8, 8, 8, 8],
       filename: 'CVFLASH-' + safeName + '.pdf',
       image: { type: 'jpeg', quality: 0.96 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, windowWidth: 734 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        windowWidth: 734,
+        scrollX: 0,
+        scrollY: 0,
+        onclone: clonedDocument => {
+          const exportNode = clonedDocument.getElementById('cvflashPdfExport');
+          const exportHost = exportNode && exportNode.parentElement;
+          if (exportHost) {
+            exportHost.style.position = 'absolute';
+            exportHost.style.left = '0';
+            exportHost.style.top = '0';
+            exportHost.style.opacity = '1';
+            exportHost.style.pointerEvents = 'none';
+            exportHost.style.zIndex = '1';
+          }
+          if (exportNode) {
+            exportNode.style.transform = 'none';
+            exportNode.style.visibility = 'visible';
+          }
+        }
+      },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       pagebreak: { mode: ['css', 'legacy'] }
     }).from(clone).save();
