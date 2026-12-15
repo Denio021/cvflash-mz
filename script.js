@@ -350,29 +350,53 @@ async function downloadCleanPDF() {
     alert('Não foi possível carregar o gerador de PDF. Verifica a ligação à internet e tenta novamente.');
     return;
   }
+
   updatePreview();
   const source = document.getElementById('previewPaper');
+  if (!source) return;
   const clone = source.cloneNode(true);
   clone.id = 'cvflashPdfExport';
   clone.classList.add('pdf-export');
   clone.dataset.model = selectedModel;
-  clone.style.width = '794px';
-  clone.style.maxWidth = 'none';
-  clone.style.minHeight = '1123px';
   clone.querySelectorAll('.big-watermark,[data-preview-only]').forEach(node => node.remove());
+
   const host = document.createElement('div');
-  // Keep the export tree in the document for layout calculation, but invisible
-  // in the live page. html2canvas makes its own clone; onclone reveals it there.
-  host.style.cssText = 'position:absolute;left:0;top:0;width:794px;background:#fff;opacity:0.01;pointer-events:none;z-index:-1;';
+  host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;overflow:hidden;background:#fff;pointer-events:none;';
   host.appendChild(clone);
   document.body.appendChild(host);
-  const safeName = (answers.name || 'curriculo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'curriculo';
+
+  const safeName = (answers.name || 'curriculo').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'curriculo';
   const button = document.getElementById(adminPdfLabEnabled ? 'adminPdfDownloadBtn' : 'downloadPdfBtn');
   if (button) { button.disabled = true; button.textContent = 'A preparar PDF…'; }
+
   try {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    clone.style.width = '794px';
+    clone.style.height = '1123px';
+    clone.style.minHeight = '1123px';
+    clone.style.maxHeight = '1123px';
+    clone.style.overflow = 'hidden';
+    clone.style.margin = '0';
+    clone.style.boxSizing = 'border-box';
+
+    const content = clone.querySelector('.preview-content');
+    if (content) {
+      content.style.transform = 'none';
+      content.style.width = '100%';
+      content.style.minHeight = '0';
+      // Measure after the selected template has been laid out at the final A4 width.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const availableHeight = selectedModel === 'corporate' ? 1025 : 1035;
+      const naturalHeight = Math.max(content.scrollHeight, content.getBoundingClientRect().height);
+      const scale = Math.min(1, availableHeight / Math.max(1, naturalHeight));
+      content.style.transformOrigin = 'top left';
+      content.style.transform = 'scale(' + scale.toFixed(4) + ')';
+      content.style.width = (100 / scale).toFixed(3) + '%';
+    }
+
     await window.html2pdf().set({
-      margin: [0, 0, 0, 0],
+      margin: 0,
       filename: 'CVFLASH-' + safeName + '.pdf',
       image: { type: 'jpeg', quality: 0.96 },
       html2canvas: {
@@ -380,36 +404,15 @@ async function downloadCleanPDF() {
         useCORS: true,
         backgroundColor: '#ffffff',
         logging: false,
+        width: 794,
+        height: 1123,
         windowWidth: 794,
+        windowHeight: 1123,
         scrollX: 0,
-        scrollY: 0,
-        onclone: clonedDocument => {
-          const exportNode = clonedDocument.getElementById('cvflashPdfExport');
-          const exportHost = exportNode && exportNode.parentElement;
-          if (exportHost) {
-            exportHost.style.position = 'absolute';
-            exportHost.style.left = '0';
-            exportHost.style.top = '0';
-            exportHost.style.opacity = '1';
-            exportHost.style.visibility = 'visible';
-            exportHost.style.pointerEvents = 'none';
-            exportHost.style.zIndex = '1';
-            exportHost.style.width = '794px';
-            exportHost.style.background = '#ffffff';
-            exportHost.style.opacity = '1';
-          }
-          if (exportNode) {
-            exportNode.style.width = '794px';
-            exportNode.style.maxWidth = 'none';
-            exportNode.style.minHeight = '1123px';
-            exportNode.style.margin = '0';
-            exportNode.style.transform = 'none';
-            exportNode.style.visibility = 'visible';
-          }
-        }
+        scrollY: 0
       },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'] }
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
+      pagebreak: { mode: [] }
     }).from(clone).save();
   } catch (error) {
     console.error('PDF export failed:', error);
@@ -419,7 +422,6 @@ async function downloadCleanPDF() {
     if (button) { button.disabled = false; button.textContent = adminPdfLabEnabled ? 'Descarregar PDF de teste ↓' : 'Descarregar PDF sem marca de água ↓'; }
   }
 }
-
 
 async function initializeAdminPdfLab() {
   const params = new URLSearchParams(location.search);
