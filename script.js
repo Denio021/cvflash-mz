@@ -363,7 +363,7 @@ async function downloadCleanPDF() {
   const host = document.createElement('div');
   // Keep the export tree in the document for layout calculation, but invisible
   // in the live page. html2canvas makes its own clone; onclone reveals it there.
-  host.style.cssText = 'position:fixed;left:0;top:0;width:734px;background:#fff;opacity:0;pointer-events:none;z-index:-1;';
+  host.style.cssText = 'position:fixed;left:-10000px;top:0;width:734px;background:#fff;opacity:1;pointer-events:none;z-index:0;';
   host.appendChild(clone);
   document.body.appendChild(host);
   const safeName = (answers.name || 'curriculo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'curriculo';
@@ -391,8 +391,11 @@ async function downloadCleanPDF() {
             exportHost.style.left = '0';
             exportHost.style.top = '0';
             exportHost.style.opacity = '1';
+            exportHost.style.visibility = 'visible';
             exportHost.style.pointerEvents = 'none';
-            exportHost.style.zIndex = '1';
+            exportHost.style.zIndex = '9999';
+            exportHost.style.width = '734px';
+            exportHost.style.background = '#ffffff';
           }
           if (exportNode) {
             exportNode.style.transform = 'none';
