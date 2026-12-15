@@ -44,7 +44,7 @@
           <button type="button" class="tab active" data-tab="assistant" onclick="setTab('assistant')" role="tab" aria-selected="true" data-i18n="assistantTab">✧ Assistente IA</button>
           <button type="button" class="tab" data-tab="manual" onclick="setTab('manual')" role="tab" aria-selected="false" data-i18n="manualTab">☷ Preencher manualmente</button>
         </div>
-        <div class="progress-area"><div class="progress-copy"><strong data-i18n="progressTitle">Progresso do currículo</strong><span id="progressLabel">0 de 7 etapas</span></div><div class="progress-track"><span id="progressBar"></span></div></div>
+        <div class="progress-area"><div class="progress-copy"><strong data-i18n="progressTitle">Progresso do currículo</strong><span id="progressLabel">0 de 11 etapas</span></div><div class="progress-track"><span id="progressBar"></span></div></div>
 
         <div id="assistantPanel" class="panel active" role="tabpanel">
           <div class="chat-intro"><div class="bot-avatar">✦</div><div><b data-i18n="assistantName">Assistente IA CVFLASH</b><small data-i18n="assistantSubtitle">Conversa inteligente, guiada e focada no teu currículo.</small></div></div>
@@ -96,7 +96,7 @@
             </div>
             <div class="big-watermark">CVFLASH · PRÉVIA</div>
           </div>
-          <div class="preview-side"><div class="lock-illustration">▣</div><h3 data-i18n="finalPdfTitle">O teu PDF final, sem marca de água.</h3><p data-i18n="finalPdfDescription">Confere os teus dados antes de avançar para o pagamento.</p><div class="price-line"><span data-i18n="priceLabel">Preço por currículo</span><b>40 MT</b></div><button class="btn btn-primary btn-block" onclick="openPayment()"><span data-i18n="unlockButton">Desbloquear PDF · 40 MT</span> <span>→</span></button><small class="muted" data-i18n="paymentNote">M-Pesa e e-Mola · confirmação de pagamento necessária</small></div>
+          <div class="preview-side"><div id="adminPdfLabPanel" hidden><div class="lock-illustration">🧪</div><h3>Laboratório administrativo</h3><p>Acesso verificado. Este teste não inicia nem confirma pagamentos.</p><button class="btn btn-primary btn-block" id="adminPdfDownloadBtn" onclick="downloadCleanPDF()">Descarregar PDF de teste ↓</button><small class="muted">PDF sem marca de água · uso exclusivo do administrador</small></div><div id="customerPdfPanel"><div class="lock-illustration">▣</div><h3 data-i18n="finalPdfTitle">O teu PDF final, sem marca de água.</h3><p data-i18n="finalPdfDescription">Confere os teus dados antes de avançar para o pagamento.</p><div class="price-line"><span data-i18n="priceLabel">Preço por currículo</span><b>40 MT</b></div><button id="unlockPdfBtn" class="btn btn-primary btn-block" onclick="openPayment()"><span data-i18n="unlockButton">Desbloquear PDF · 40 MT</span> <span>→</span></button><small class="muted" data-i18n="paymentNote">M-Pesa e e-Mola · confirmação de pagamento necessária</small></div></div>
         </div>
       </section>
     </aside>
@@ -106,6 +106,7 @@
 
 <!-- O fluxo de pagamento permanece demonstrativo nesta fase e será tratado numa etapa posterior. -->
 <div class="modal-backdrop" id="paymentModal" aria-hidden="true"><div class="payment-modal"><button class="modal-close" onclick="closePayment()" aria-label="Fechar">×</button><div class="modal-icon">↗</div><div class="eyebrow">FINALIZAR CURRÍCULO</div><h2>Desbloqueia o teu PDF.</h2><p>O valor é de <b>40 MT</b>. Selecciona o método de pagamento:</p><div class="payment-options"><button class="payment-option" onclick="selectPayment('M-Pesa',this)"><b class="mpesa">M</b><span><b>M-Pesa</b><small>Pagamento móvel</small></span><span class="radio-dot"></span></button><button class="payment-option" onclick="selectPayment('e-Mola',this)"><b class="emola">e</b><span><b>e-Mola</b><small>Pagamento móvel</small></span><span class="radio-dot"></span></button></div><label class="phone-label">Número usado no pagamento<input id="paymentPhone" placeholder="Ex.: 84 123 4567"></label><div class="payment-notice">A integração de pagamento ainda não está ligada. Não envies dinheiro nesta versão de demonstração. O PDF permanece bloqueado até existir uma confirmação segura no servidor.</div><button class="btn btn-primary btn-block" id="payBtn" onclick="requestPayment()" disabled>Selecciona um método</button><button class="btn btn-dark btn-block" id="downloadPdfBtn" onclick="downloadCleanPDF()" hidden>Descarregar PDF sem marca de água ↓</button><p class="modal-foot">O PDF só será libertado após confirmação real do pagamento.</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js" defer></script>
 <script src="../script.js" defer></script>
 </body>
