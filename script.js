@@ -356,14 +356,14 @@ async function downloadCleanPDF() {
   clone.id = 'cvflashPdfExport';
   clone.classList.add('pdf-export');
   clone.dataset.model = selectedModel;
-  clone.style.width = '734px';
+  clone.style.width = '794px';
   clone.style.maxWidth = 'none';
-  clone.style.minHeight = '1038px';
+  clone.style.minHeight = '1123px';
   clone.querySelectorAll('.big-watermark,[data-preview-only]').forEach(node => node.remove());
   const host = document.createElement('div');
   // Keep the export tree in the document for layout calculation, but invisible
   // in the live page. html2canvas makes its own clone; onclone reveals it there.
-  host.style.cssText = 'position:fixed;left:-10000px;top:0;width:734px;background:#fff;opacity:1;pointer-events:none;z-index:0;';
+  host.style.cssText = 'position:absolute;left:0;top:0;width:794px;background:#fff;opacity:0.01;pointer-events:none;z-index:-1;';
   host.appendChild(clone);
   document.body.appendChild(host);
   const safeName = (answers.name || 'curriculo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'curriculo';
@@ -372,7 +372,7 @@ async function downloadCleanPDF() {
   try {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     await window.html2pdf().set({
-      margin: [8, 8, 8, 8],
+      margin: [0, 0, 0, 0],
       filename: 'CVFLASH-' + safeName + '.pdf',
       image: { type: 'jpeg', quality: 0.96 },
       html2canvas: {
@@ -380,7 +380,7 @@ async function downloadCleanPDF() {
         useCORS: true,
         backgroundColor: '#ffffff',
         logging: false,
-        windowWidth: 734,
+        windowWidth: 794,
         scrollX: 0,
         scrollY: 0,
         onclone: clonedDocument => {
@@ -393,11 +393,16 @@ async function downloadCleanPDF() {
             exportHost.style.opacity = '1';
             exportHost.style.visibility = 'visible';
             exportHost.style.pointerEvents = 'none';
-            exportHost.style.zIndex = '9999';
-            exportHost.style.width = '734px';
+            exportHost.style.zIndex = '1';
+            exportHost.style.width = '794px';
             exportHost.style.background = '#ffffff';
+            exportHost.style.opacity = '1';
           }
           if (exportNode) {
+            exportNode.style.width = '794px';
+            exportNode.style.maxWidth = 'none';
+            exportNode.style.minHeight = '1123px';
+            exportNode.style.margin = '0';
             exportNode.style.transform = 'none';
             exportNode.style.visibility = 'visible';
           }
