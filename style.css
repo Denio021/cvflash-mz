@@ -119,7 +119,7 @@
 .form-grid label input,.form-grid label textarea{width:100%}
 .preview-content h4{break-after:avoid-page;page-break-after:avoid}
 .preview-content p{white-space:pre-line;overflow-wrap:anywhere;break-inside:avoid;page-break-inside:avoid}
-.preview-paper.pdf-export{width:734px!important;max-width:none!important;min-height:1038px!important;height:auto!important;overflow:visible!important;padding:34px 38px!important;box-shadow:none!important;border:0!important}
+.preview-paper.pdf-export{width: 794px !important;max-width:none!important;min-height: 1123px !important;height:auto!important;overflow:visible!important;padding:34px 38px!important;box-shadow:none!important;border:0!important}
 .preview-paper.pdf-export .preview-content{min-height:970px}
 .preview-paper.pdf-export[data-model="executive"]{padding:36px 42px!important}
 .preview-paper.pdf-export[data-model="executive"] .preview-content:before{bottom:-150px!important}
@@ -360,9 +360,9 @@
 
 /* PDF A4: aumentar a tipografia útil nos três modelos. */
 .preview-paper.pdf-export {
-  width: 734px !important;
+  width: 794px !important;
   max-width: none !important;
-  min-height: 1038px !important;
+  min-height: 1123px !important;
   height: auto !important;
   overflow: visible !important;
   padding: 42px 46px !important;
