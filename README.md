@@ -42,3 +42,28 @@ M-Pesa e e-Mola continuam em modo demonstrativo. Não existe integração nem co
 - `script.js` — conversa, formulário, pré-visualização, fotografia e PDF.
 - `api/chat.js` — endpoint serverless da Gemini API.
 - `vercel.json` — configuração da Vercel.
+
+## Área administrativa (Google)
+A rota `/admin/` utiliza Supabase Auth com Google OAuth. O servidor valida cada token contra o Supabase Auth e só autoriza o e-mail proprietário definido em `lib/admin-auth.js`. Não basta esconder a página: os endpoints administrativos também verificam a sessão.
+
+### Configuração necessária antes de publicar
+1. Cria um projecto no Supabase.
+2. Em **Authentication → Providers → Google**, activa Google e configura o OAuth Client ID e Client Secret obtidos no Google Cloud Console.
+3. Em **Authentication → URL Configuration**, define o Site URL como `https://cvflash-mz.vercel.app` e adiciona `https://cvflash-mz.vercel.app/admin/` aos Redirect URLs permitidos. Durante desenvolvimento, adiciona também o endereço local/de preview que utilizares.
+4. Na Vercel, cria estas variáveis de ambiente para Production (e Preview, se necessário):
+   - `SUPABASE_URL` — Project URL do Supabase.
+   - `SUPABASE_ANON_KEY` — chave publicável/anon do Supabase (é usada no browser; não é uma chave de serviço).
+   - `SUPABASE_SERVICE_ROLE_KEY` — chave secreta de serviço, apenas no servidor. Nunca a coloques no HTML ou no GitHub.
+   - Mantém também `GEMINI_API_KEY` no servidor.
+5. Executa `supabase/cvflash_ai_events.sql` no SQL Editor do Supabase. A tabela guarda apenas contagens/eventos técnicos, modelo, estado, duração e data; não guarda nomes, contactos nem conteúdo dos currículos.
+6. Faz Redeploy na Vercel e testa `/admin/` com a conta Google proprietária autorizada.
+
+O Google OAuth também exige que o domínio de callback do Supabase esteja autorizado nas credenciais OAuth do Google Cloud. O domínio de callback aparece no painel Supabase em Authentication → Providers → Google.
+
+### Funcionalidades administrativas incluídas
+- Login Google e autorização exclusiva do proprietário.
+- Estado de configuração da Gemini, Supabase e métricas.
+- Métricas e actividade recente da IA, quando a tabela SQL está instalada.
+- Laboratório PDF com dados de demonstração para os modelos Clássico, Executivo e Corporativo. A rota do laboratório valida a sessão administrativa no servidor antes de habilitar o teste no navegador.
+
+**Importante:** a geração do PDF continua a acontecer no navegador, tal como no fluxo actual. O laboratório é uma ferramenta de teste do proprietário, não substitui a futura validação de pagamento no servidor. M-Pesa/e-Mola continuam demonstrativos e a integração de pagamentos permanece deliberadamente fora desta fase.
