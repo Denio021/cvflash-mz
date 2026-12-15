@@ -5,8 +5,9 @@ let currentLanguage = 'pt';
 let paymentMethod = '';
 // Mantido bloqueado até existir confirmação real no servidor. A integração será tratada na última etapa.
 const paymentVerified = false;
+let adminPdfLabEnabled = false;
 const FIELD_KEYS = ['name', 'role', 'email', 'phone', 'location', 'summary', 'experience', 'education', 'skills', 'languages', 'certificates'];
-const REQUIRED_CHAT_FIELDS = ['name', 'role', 'education', 'experience', 'skills', 'languages', 'certificates'];
+const REQUIRED_CHAT_FIELDS = ['name', 'email', 'phone', 'location', 'role', 'summary', 'education', 'experience', 'skills', 'languages', 'certificates'];
 const REQUIRED_MANUAL_FIELDS = ['name', 'role', 'education', 'experience', 'skills'];
 const answers = Object.fromEntries(FIELD_KEYS.map(key => [key, '']));
 let cvPhotoData = '';
@@ -26,7 +27,7 @@ const I18N = {
     networkError:'Não consegui ligar ao assistente neste momento. Verifica a ligação e tenta novamente. A tua resposta foi mantida na caixa de texto.',
     reviewStart:'Já reunimos as informações principais. Vou agora rever e organizar o teu currículo.', reviewLoading:'A rever o teu currículo com IA…', reviewSuccess:'Currículo organizado! Corrigi a escrita e melhorei a apresentação sem inventar informações. Revê os campos antes de continuar.',
     reviewError:'Não foi possível ligar à IA. Confirma se a chave GEMINI_API_KEY está configurada na Vercel. Os teus dados continuam preenchidos e podes editá-los manualmente.',
-    missingFields:'Para concluir o currículo, precisamos do nome, área pretendida, formação, experiência (ou “Sem experiência profissional”), competências, idiomas e certificados (ou confirma que não tens certificados).',
+    missingFields:'Para concluir o currículo, precisamos do nome, email (ou “Não informado”), telefone (ou “Não informado”), localização (ou “Não informado”), área pretendida, perfil profissional, formação, experiência, competências, idiomas e certificados.',
     noContent:'Preenche primeiro alguns campos do currículo.', organizing:'A organizar…', finishButtonIdle:'Finalizar e organizar currículo →', photoBadType:'Formato não suportado. Usa JPG, PNG ou WEBP.', photoTooLarge:'A imagem deve ter no máximo 5 MB.', photoReady:'Fotografia adicionada com sucesso.', photoReadError:'Não foi possível ler a fotografia. Tenta novamente.', photoDefault:'Escolhe uma fotografia nítida, de rosto e ombros.',
     previewName:'O TEU NOME COMPLETO', previewRole:'A tua área profissional', previewContact:'email · telefone · localização', previewSummary:'O teu resumo profissional aparecerá aqui.', previewExperience:'Adiciona a tua experiência profissional.', previewEducation:'A tua formação académica aparecerá aqui.', previewSkills:'As tuas competências aparecerão aqui.', previewLanguages:'Os teus idiomas aparecerão aqui.', previewCertificates:'Os teus certificados aparecerão aqui.'
   },
@@ -41,7 +42,7 @@ const I18N = {
     networkError:'I could not connect to the assistant. Check your connection and try again. Your answer has been kept in the text box.',
     reviewStart:'We have collected the main information. I will now review and organize your CV.', reviewLoading:'Reviewing your CV with AI…', reviewSuccess:'CV organized! I corrected the writing and improved its presentation without inventing information. Review the fields before continuing.',
     reviewError:'Could not connect to the AI. Check whether GEMINI_API_KEY is configured in Vercel. Your details are still filled in and can be edited manually.',
-    missingFields:'To complete your CV, provide your name, target role, education, experience (or write “No professional experience”) and skills.',
+    missingFields:'To complete your CV, provide your name, email (or “Not provided”), phone (or “Not provided”), location (or “Not provided”), target role, professional profile, education, experience, skills, languages and certificates.',
     noContent:'Fill in some CV fields first.', organizing:'Organizing…', finishButtonIdle:'Finish and organize CV →', photoBadType:'Unsupported format. Use JPG, PNG or WEBP.', photoTooLarge:'The image must be no larger than 5 MB.', photoReady:'Photograph added successfully.', photoReadError:'Could not read the photograph. Please try again.', photoDefault:'Choose a clear head-and-shoulders photograph.',
     previewName:'YOUR FULL NAME', previewRole:'Your professional field', previewContact:'email · phone · location', previewSummary:'Your professional summary will appear here.', previewExperience:'Add your work experience.', previewEducation:'Your education will appear here.', previewSkills:'Your skills will appear here.', previewLanguages:'Your languages will appear here.', previewCertificates:'Your certificates will appear here.'
   }
@@ -148,7 +149,7 @@ function updateProgress() {
   const completed = REQUIRED_CHAT_FIELDS.filter(key => Boolean(String(answers[key] || '').trim())).length;
   const label = document.getElementById('progressLabel');
   const bar = document.getElementById('progressBar');
-  if (label) label.textContent = currentLanguage === 'pt' ? `${completed} de 7 etapas` : `${completed} of 7 steps`;
+  if (label) label.textContent = currentLanguage === 'pt' ? `${completed} de ${REQUIRED_CHAT_FIELDS.length} etapas` : `${completed} of ${REQUIRED_CHAT_FIELDS.length} steps`;
   if (bar) bar.style.width = `${completed / REQUIRED_CHAT_FIELDS.length * 100}%`;
 }
 
@@ -269,7 +270,7 @@ function updatePreview() {
   const text = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
   text('pName', get('name', t('previewName')).toUpperCase());
   text('pRole', get('role', t('previewRole')));
-  text('pContact', [answers.email, answers.phone, answers.location].filter(Boolean).join(' · ') || t('previewContact'));
+  text('pContact', [answers.email, answers.phone, answers.location].filter(value => value && !/^(não informado|not provided)$/i.test(value.trim())).join(' · ') || t('previewContact'));
   text('pSummary', get('summary', t('previewSummary')));
   text('pExperience', get('experience', t('previewExperience')));
   text('pEducation', get('education', t('previewEducation')));
@@ -341,7 +342,7 @@ function selectPayment(method, element) { paymentMethod = method; document.query
 function requestPayment() { const phone = document.getElementById('paymentPhone').value.trim(); if (!phone) { alert('Introduz o número usado no pagamento.'); return; } alert('Demonstração: a integração de ' + paymentMethod + ' ainda não está configurada. Não foi iniciado nem confirmado qualquer pagamento. O PDF continuará bloqueado até existir confirmação real.'); }
 
 async function downloadCleanPDF() {
-  if (!paymentVerified) {
+  if (!paymentVerified && !adminPdfLabEnabled) {
     alert('O download ainda está bloqueado. Primeiro é necessário confirmar o pagamento de 40 MT no servidor.');
     return;
   }
@@ -364,7 +365,7 @@ async function downloadCleanPDF() {
   host.appendChild(clone);
   document.body.appendChild(host);
   const safeName = (answers.name || 'curriculo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'curriculo';
-  const button = document.getElementById('downloadPdfBtn');
+  const button = document.getElementById(adminPdfLabEnabled ? 'adminPdfDownloadBtn' : 'downloadPdfBtn');
   if (button) { button.disabled = true; button.textContent = 'A preparar PDF…'; }
   try {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
@@ -381,7 +382,51 @@ async function downloadCleanPDF() {
     alert('Ocorreu um erro ao gerar o PDF. Tenta novamente.');
   } finally {
     host.remove();
-    if (button) { button.disabled = false; button.textContent = 'Descarregar PDF sem marca de água ↓'; }
+    if (button) { button.disabled = false; button.textContent = adminPdfLabEnabled ? 'Descarregar PDF de teste ↓' : 'Descarregar PDF sem marca de água ↓'; }
+  }
+}
+
+
+async function initializeAdminPdfLab() {
+  const params = new URLSearchParams(location.search);
+  if (params.get('adminPdfLab') !== '1') return;
+  const panel = document.getElementById('adminPdfLabPanel');
+  const customerPanel = document.getElementById('customerPdfPanel');
+  try {
+    const cfg = await fetch('/api/admin/config').then(r => r.json());
+    if (!cfg.configured || !window.supabase) throw new Error('A autenticação administrativa ainda não está configurada.');
+    const client = window.supabase.createClient(cfg.url, cfg.anonKey);
+    const { data: { session } } = await client.auth.getSession();
+    if (!session) { location.href = '/admin/'; return; }
+    const check = await fetch('/api/admin/verify', { headers: { Authorization: 'Bearer ' + session.access_token } });
+    if (!check.ok) { await client.auth.signOut(); location.href = '/admin/'; return; }
+    adminPdfLabEnabled = true;
+    const requestedModel = params.get('model');
+    if (['classic', 'executive', 'corporate'].includes(requestedModel)) selectModel(requestedModel, false);
+    if (!answers.name) {
+      const sample = {
+        name: 'Ana Maria João', role: 'Assistente Administrativa', email: 'ana.exemplo@email.com', phone: '+258 84 123 4567', location: 'Maputo, Moçambique',
+        summary: 'Profissional organizada e comunicativa, com formação na área administrativa e interesse em contribuir para a eficiência das operações de uma organização.',
+        experience: '2023–2025 | Assistente Administrativa — Empresa de Exemplo\nApoio à organização de documentos, atendimento e arquivo.',
+        education: '2020–2023 | Curso de Administração — Instituto de Exemplo',
+        skills: 'Comunicação; organização; atendimento; Microsoft Word; trabalho em equipa',
+        languages: 'Português — Fluente; Inglês — Básico', certificates: '2024 | Informática na óptica do utilizador — Curso de demonstração'
+      };
+      Object.entries(sample).forEach(([key, value]) => fillFormField(key, value));
+      syncFormToPreview();
+    }
+    if (panel) panel.hidden = false;
+    if (customerPanel) customerPanel.hidden = true;
+    const tag = document.querySelector('.preview-tag');
+    if (tag) tag.innerHTML = '<span>LABORATÓRIO ·</span> <b id="selectedModelLabel">Teste autorizado</b>';
+    const heading = document.querySelector('.create-heading h1');
+    if (heading) heading.textContent = 'Laboratório de PDF — CVFLASH';
+    const desc = document.querySelector('.create-heading p');
+    if (desc) desc.textContent = 'Dados de demonstração para testar os três modelos. Podes editar os campos e gerar PDFs sem pagamento.';
+  } catch (error) {
+    console.error('Admin PDF lab verification failed:', error);
+    alert(error.message || 'Não foi possível validar o acesso administrativo.');
+    location.href = '/admin/';
   }
 }
 
@@ -407,6 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('cvForm');
   if (form) form.querySelectorAll('input:not([type=file]),textarea').forEach(element => element.addEventListener('input', () => { syncFormToPreview(); }));
   initializePhotoInputs();
+  initializeAdminPdfLab();
   const modal = document.getElementById('paymentModal');
   if (modal) modal.addEventListener('click', event => { if (event.target.id === 'paymentModal') closePayment(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closePayment(); });
