@@ -361,7 +361,7 @@ async function downloadCleanPDF() {
   clone.querySelectorAll('.big-watermark,[data-preview-only]').forEach(node => node.remove());
 
   const host = document.createElement('div');
-  host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;overflow:hidden;background:#fff;pointer-events:none;';
+  host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1122px;overflow:hidden;background:#fff;pointer-events:none;';
   host.appendChild(clone);
   document.body.appendChild(host);
 
@@ -373,9 +373,9 @@ async function downloadCleanPDF() {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
     clone.style.width = '794px';
-    clone.style.height = '1123px';
-    clone.style.minHeight = '1123px';
-    clone.style.maxHeight = '1123px';
+    clone.style.height = '1122px';
+    clone.style.minHeight = '1122px';
+    clone.style.maxHeight = '1122px';
     clone.style.overflow = 'hidden';
     clone.style.margin = '0';
     clone.style.boxSizing = 'border-box';
@@ -405,9 +405,9 @@ async function downloadCleanPDF() {
         backgroundColor: '#ffffff',
         logging: false,
         width: 794,
-        height: 1123,
+        height: 1122,
         windowWidth: 794,
-        windowHeight: 1123,
+        windowHeight: 1122,
         scrollX: 0,
         scrollY: 0
       },
