@@ -277,8 +277,8 @@ function updatePreview() {
   const experienceHeading = document.querySelector('[data-i18n="experienceHeading"]');
   if (experienceHeading) {
     experienceHeading.textContent = noProfessionalExperience
-      ? (currentLanguage === 'pt' ? 'PRIMEIRO EMPREGO' : 'FIRST JOB');
-    if (!noProfessionalExperience) experienceHeading.textContent = t('experienceHeading');
+      ? (currentLanguage === 'pt' ? 'PRIMEIRO EMPREGO' : 'FIRST JOB')
+      : t('experienceHeading');
   }
   const experienceDisplay = noProfessionalExperience
     ? (currentLanguage === 'pt'
