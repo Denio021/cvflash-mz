@@ -73,6 +73,24 @@
     return pages;
   }
 
+  // Use spare A4 height to balance the page instead of leaving the CV crowded at the top.
+  function fillVerticalSpace(sheet, availableHeightPx) {
+    const content = sheet.querySelector('.preview-content');
+    if (!content) return;
+    const sectionParagraphs = Array.from(content.querySelectorAll('p[id^="p"]:not(#pContact)'))
+      .filter(node => node.textContent.trim() && !node.hidden);
+    if (!sectionParagraphs.length) return;
+
+    content.style.minHeight = '0px';
+    sectionParagraphs.forEach(node => { node.style.marginBottom = '0px'; });
+    const naturalHeight = content.scrollHeight;
+    const freeSpace = Math.max(0, availableHeightPx - naturalHeight);
+    if (freeSpace < 18) return;
+
+    const spacing = Math.min(42, freeSpace / sectionParagraphs.length);
+    sectionParagraphs.forEach(node => { node.style.marginBottom = spacing.toFixed(1) + 'px'; });
+  }
+
   function makeSheet(source, page, index, total, headerHtml) {
     const sheet = source.cloneNode(false);
     sheet.removeAttribute('id');
@@ -131,10 +149,15 @@
       const padTop = parseFloat(probeStyle.paddingTop) || 0;
       const padBottom = parseFloat(probeStyle.paddingBottom) || 0;
       const availableHeight = PAGE_HEIGHT_PX - padTop - padBottom;
-      const pages = paginateBlocks(probeContent, extracted.headerHtml, extracted.blocks, availableHeight);
+      const contentHeight = Math.max(0, availableHeight - 28);
+      const pages = paginateBlocks(probeContent, extracted.headerHtml, extracted.blocks, contentHeight);
       const sheets = pages.map((page, index) => makeSheet(source, page, index, pages.length, extracted.headerHtml));
       sheets.forEach(sheet => stage.appendChild(sheet));
       probeSheet.remove();
+      for (const sheet of sheets) {
+        await waitForAssets(sheet);
+        fillVerticalSpace(sheet, contentHeight);
+      }
 
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
