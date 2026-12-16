@@ -527,3 +527,86 @@
  .preview-paper[data-model="corporate"] .cv-photo{right:25px;top:20px;width:78px;height:96px}
  .preview-paper[data-model="corporate"] .preview-name,.preview-paper[data-model="corporate"] .preview-role,.preview-paper[data-model="corporate"] #pContact{padding-right:112px}
 }
+
+
+/* CVFLASH PDF pagination engine — A4 sheet geometry and continuation pages. */
+.cvflash-pdf-stage {
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: visible !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+}
+.preview-paper.cvflash-pdf-sheet {
+  width: 794px !important;
+  min-width: 794px !important;
+  max-width: 794px !important;
+  height: 1122px !important;
+  min-height: 1122px !important;
+  max-height: 1122px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  background: #fff !important;
+}
+.preview-paper.cvflash-pdf-sheet::after,
+.preview-paper.cvflash-pdf-sheet .big-watermark {
+  display: none !important;
+}
+.preview-paper.cvflash-pdf-sheet .preview-content {
+  min-height: 0 !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+.preview-paper.cvflash-pdf-sheet .cvflash-pdf-page-number {
+  position: absolute;
+  right: 32px;
+  bottom: 22px;
+  z-index: 8;
+  color: #849087;
+  font: 600 10px 'DM Sans', sans-serif;
+  letter-spacing: .04em;
+}
+.preview-paper.cvflash-pdf-sheet.cvflash-pdf-continuation {
+  padding: 42px 48px !important;
+  border-top: 0 !important;
+}
+.preview-paper.cvflash-pdf-sheet.cvflash-pdf-continuation .preview-content {
+  display: block !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  transform: none !important;
+}
+.preview-paper.cvflash-pdf-sheet.cvflash-pdf-continuation .preview-content::before {
+  display: none !important;
+}
+.preview-paper.cvflash-pdf-sheet.cvflash-pdf-continuation .preview-content > * {
+  grid-column: auto !important;
+  grid-row: auto !important;
+  color: #26352c !important;
+  position: relative !important;
+  overflow-wrap: anywhere !important;
+}
+.preview-paper.cvflash-pdf-sheet.cvflash-pdf-continuation .preview-content h4 {
+  color: #63834a !important;
+  margin: 20px 0 7px !important;
+  break-after: avoid;
+}
+.preview-paper.cvflash-pdf-sheet.cvflash-pdf-continuation .preview-content p {
+  color: #536158 !important;
+  line-height: 1.6 !important;
+  white-space: pre-line !important;
+  overflow-wrap: anywhere !important;
+}
+.preview-paper.cvflash-pdf-sheet.cvflash-pdf-continuation .preview-content .cv-photo,
+.preview-paper.cvflash-pdf-sheet.cvflash-pdf-continuation .preview-content .preview-name,
+.preview-paper.cvflash-pdf-sheet.cvflash-pdf-continuation .preview-content .preview-role,
+.preview-paper.cvflash-pdf-sheet.cvflash-pdf-continuation .preview-content .preview-contact,
+.preview-paper.cvflash-pdf-sheet.cvflash-pdf-continuation .preview-content hr {
+  display: none !important;
+}
