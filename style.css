@@ -610,3 +610,40 @@
 .preview-paper.cvflash-pdf-sheet.cvflash-pdf-continuation .preview-content hr {
   display: none !important;
 }
+
+
+/* CVFLASH: better A4 vertical balance and first-job form treatment. */
+.preview-paper.cvflash-pdf-sheet .preview-content p[id^="p"]:not(#pContact) {
+  font-size: 11px !important;
+  line-height: 1.72 !important;
+}
+.preview-paper.cvflash-pdf-sheet[data-model="executive"] .preview-content p[id^="p"]:not(#pContact) {
+  font-size: 10.5px !important;
+  line-height: 1.68 !important;
+}
+.preview-paper.cvflash-pdf-sheet .preview-content h4 {
+  font-size: 10px !important;
+}
+.first-job-option {
+  margin: 2px 0 5px;
+  padding: 9px 11px;
+  border: 1px solid #dfe9d7;
+  border-radius: 8px;
+  background: #f7faf3;
+}
+.first-job-option label {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #45613b !important;
+  cursor: pointer;
+}
+.first-job-option input {
+  width: 15px !important;
+  height: 15px;
+  margin: 0;
+  accent-color: #78994c;
+}
