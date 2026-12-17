@@ -808,3 +808,165 @@
   .create-page .preview-paper[data-model="corporate"] .preview-role{padding-right:88px;margin-right:0}
   .create-page .preview-paper[data-model="corporate"] #pContact{padding-right:88px;margin-right:0}
 }
+
+
+/* CVFLASH 2026 — templates reconstruídos com estrutura semântica e estável */
+.create-page .preview-paper .preview-content{
+  display:block!important;position:relative;z-index:1;width:100%;height:100%;
+  min-width:0;min-height:0;max-width:none;padding:0!important;
+}
+.create-page .preview-paper .preview-content:before{content:none!important;display:none!important}
+.create-page .preview-paper .cv-header{position:relative;min-width:0}
+.create-page .preview-paper .cv-identity{min-width:0}
+.create-page .preview-paper .cv-name,
+.create-page .preview-paper .preview-name{max-width:100%;overflow-wrap:anywhere}
+.create-page .preview-paper .cv-body{min-width:0}
+.create-page .preview-paper .cv-main,
+.create-page .preview-paper .cv-sidebar{min-width:0}
+.create-page .preview-paper .cv-section{min-width:0;break-inside:avoid}
+.create-page .preview-paper .cv-section h4{
+  font-size:clamp(7px,.92vw,10px);line-height:1.25;letter-spacing:.08em;
+  margin:14px 0 6px;font-weight:800;
+}
+.create-page .preview-paper .cv-section p{
+  font-size:clamp(7px,.98vw,10.5px);line-height:1.52;white-space:pre-line;
+  overflow-wrap:anywhere;margin:0;
+}
+.create-page .preview-paper .cv-photo{
+  display:block;object-fit:cover;max-width:100%;height:auto;
+}
+.create-page .preview-paper .cv-photo[hidden]{display:none!important}
+
+/* Clássico: preserva a apresentação simples e tradicional já aprovada. */
+.create-page .preview-paper[data-model="classic"]{
+  background:#fff;padding:7% 7.5%!important;border:1px solid #e5e9e5!important;
+}
+.create-page .preview-paper[data-model="classic"] .cv-header{
+  padding-bottom:13px;border-bottom:2px solid #2b4738;margin-bottom:7px;
+}
+.create-page .preview-paper[data-model="classic"] .preview-name{
+  color:#172d25;font-size:clamp(15px,2.25vw,24px);letter-spacing:-.55px;
+}
+.create-page .preview-paper[data-model="classic"] .preview-role{
+  color:#6d874f;font-weight:700;margin:5px 0 9px;
+}
+.create-page .preview-paper[data-model="classic"] .preview-contact{
+  color:#748078;font-size:clamp(7px,.9vw,9px);line-height:1.5;
+}
+.create-page .preview-paper[data-model="classic"] .cv-body{display:block}
+.create-page .preview-paper[data-model="classic"] .cv-sidebar{display:contents}
+.create-page .preview-paper[data-model="classic"] .cv-main{display:block}
+.create-page .preview-paper[data-model="classic"] .cv-section h4{
+  color:#2b4738;border-bottom:1px solid #e4e9e3;padding-bottom:4px;
+}
+.create-page .preview-paper[data-model="classic"] .cv-section p{color:#5e6b63}
+
+/* Executivo: cinza pérola, detalhes dourados e coluna lateral elegante. */
+.create-page .preview-paper[data-model="executive"]{
+  padding:5.8% 6.2%!important;border:0!important;border-top:6px solid #b99a62!important;
+  background:#fbfaf8!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-header{
+  padding:0 0 4.2%;border-bottom:1px solid #ded8cc;margin-bottom:4%;
+}
+.create-page .preview-paper[data-model="executive"] .preview-name{
+  color:#34383b;font-size:clamp(17px,2.5vw,27px);line-height:1.12;
+  letter-spacing:-.7px;text-transform:uppercase;
+}
+.create-page .preview-paper[data-model="executive"] .preview-role{
+  color:#a1844e;font-size:clamp(8px,1vw,11px);font-weight:800;
+  letter-spacing:.13em;text-transform:uppercase;margin:6px 0 9px;
+}
+.create-page .preview-paper[data-model="executive"] .preview-contact{
+  color:#72716d;font-size:clamp(7px,.88vw,9px);line-height:1.55;
+  overflow-wrap:anywhere;
+}
+.create-page .preview-paper[data-model="executive"] .cv-body{
+  display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);
+  grid-template-areas:"side main";gap:5.5%;align-items:start;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar{
+  grid-area:side;background:#efede8;padding:9% 9% 12%;min-height:690px;
+  margin-left:-18%;width:136%;box-sizing:border-box;
+}
+.create-page .preview-paper[data-model="executive"] .cv-main{grid-area:main;padding-top:1%}
+.create-page .preview-paper[data-model="executive"] .cv-photo{
+  width:78%;aspect-ratio:1/1;border-radius:50%;border:3px solid #b99a62;
+  margin:0 auto 13px;object-fit:cover;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section h4{
+  color:#9a7b43;border-bottom:1px solid #d8d1c5;padding-bottom:5px;
+  font-size:clamp(7px,.88vw,9px);margin:12px 0 6px;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section p{
+  color:#4d5355;font-size:clamp(7px,.91vw,9.7px);line-height:1.48;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar .cv-section p{color:#45494a}
+.create-page .preview-paper[data-model="executive"] .cv-main .cv-section h4{
+  color:#9a7b43;font-size:clamp(8px,.98vw,10px);margin-top:17px;
+}
+
+/* Corporativo: preto, branco e grelha editorial com leitura rápida. */
+.create-page .preview-paper[data-model="corporate"]{
+  padding:0!important;border:1px solid #d9d9d9!important;background:#fff!important;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-content{padding:0!important}
+.create-page .preview-paper[data-model="corporate"] .cv-header{
+  background:#202326;color:#fff;padding:7% 7.5% 6%;border-bottom:5px solid #b6b6b2;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-name{
+  color:#fff;font-size:clamp(17px,2.5vw,27px);line-height:1.12;
+  letter-spacing:-.55px;text-transform:uppercase;padding-right:2%;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-role{
+  color:#d3d4d2;font-size:clamp(8px,1vw,11px);font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;margin:6px 0 10px;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-contact{
+  color:#e0e0de;font-size:clamp(7px,.88vw,9px);line-height:1.55;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-body{
+  display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.85fr);
+  grid-template-areas:"main side";gap:6%;padding:3.5% 7.5% 7%;
+  align-items:start;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-main{grid-area:main}
+.create-page .preview-paper[data-model="corporate"] .cv-sidebar{
+  grid-area:side;border-left:1px solid #dedede;padding-left:9%;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-photo{
+  width:76%;aspect-ratio:4/5;border:2px solid #292d30;
+  margin:0 auto 13px;object-fit:cover;filter:grayscale(12%);
+}
+.create-page .preview-paper[data-model="corporate"] .cv-section h4{
+  color:#202326;font-size:clamp(7px,.9vw,9.5px);letter-spacing:.08em;
+  border-bottom:1px solid #bfc1c0;padding-bottom:5px;margin:14px 0 6px;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-section p{
+  color:#555b5e;font-size:clamp(7px,.91vw,9.8px);line-height:1.5;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-main .cv-section h4:first-child{margin-top:1px}
+
+/* A exportação usa exactamente as mesmas colunas e cores da pré-visualização. */
+.preview-paper.cvflash-pdf-sheet{width:794px!important;min-width:794px!important;max-width:794px!important;
+  height:1122px!important;min-height:1122px!important;max-height:1122px!important;
+  aspect-ratio:auto!important;overflow:hidden!important;box-shadow:none!important}
+.preview-paper.cvflash-pdf-sheet .preview-content{height:auto!important;min-height:0!important}
+.preview-paper.cvflash-pdf-sheet .cv-body{min-height:0}
+.preview-paper.cvflash-pdf-sheet[data-model="executive"] .cv-sidebar{min-height:690px}
+.preview-paper.cvflash-pdf-sheet .big-watermark,
+.preview-paper.cvflash-pdf-sheet:after{display:none!important;content:none!important}
+
+@media(max-width:650px){
+  .create-page .preview-paper .cv-section p{font-size:clamp(7px,2vw,9px)}
+  .create-page .preview-paper[data-model="executive"] .cv-body{
+    grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:4%;
+  }
+  .create-page .preview-paper[data-model="executive"] .cv-sidebar{
+    margin-left:-18%;width:136%;padding:9% 8% 12%;min-height:0;
+  }
+  .create-page .preview-paper[data-model="executive"] .cv-photo{width:82%}
+  .create-page .preview-paper[data-model="corporate"] .cv-body{
+    grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:5%;
+  }
+}
