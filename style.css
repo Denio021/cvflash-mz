@@ -647,3 +647,164 @@
   margin: 0;
   accent-color: #78994c;
 }
+
+
+/* CVFLASH 2026 — unified A4 preview and refined template system */
+.create-page .preview-wrap{grid-template-columns:minmax(0,1fr) minmax(220px,.62fr);gap:20px;align-items:start}
+.create-page .preview-paper{
+  width:100%!important;min-height:0!important;height:auto!important;
+  aspect-ratio:210/297;box-sizing:border-box;position:relative;overflow:hidden;
+  padding:6.5% 7%!important;border:1px solid #e5e9e5;
+  box-shadow:0 18px 48px rgba(23,37,34,.13);
+  background:#fff;
+}
+.create-page .preview-content{position:relative;z-index:1;min-width:0}
+.create-page .preview-content .preview-name{font-size:clamp(15px,2.3vw,25px);line-height:1.14;letter-spacing:-.7px}
+.create-page .preview-content .preview-role{font-size:clamp(8px,1.1vw,12px)}
+.create-page .preview-content .preview-contact{font-size:clamp(7px,.95vw,10px);line-height:1.55;overflow-wrap:anywhere}
+.create-page .preview-content h4{font-size:clamp(7px,.95vw,10px);line-height:1.3;margin:12px 0 6px}
+.create-page .preview-content p{font-size:clamp(7px,1vw,10.5px);line-height:1.48;overflow-wrap:anywhere}
+.create-page .preview-content .cv-photo{object-fit:cover;max-width:100%;}
+
+/* EXECUTIVO — premium navy, champagne gold and a structured information rail */
+.create-page .preview-paper[data-model="executive"]{
+  padding:5.8% 6.2%!important;border:0!important;border-top:7px solid #c6a15b!important;
+  background:#fff;overflow:hidden;
+}
+.create-page .preview-paper[data-model="executive"] .preview-content{
+  display:grid!important;grid-template-columns:minmax(0,34%) minmax(0,1fr);
+  grid-template-rows:auto auto auto auto auto auto auto auto auto auto;
+  column-gap:5.5%;align-content:start;align-items:start;min-height:0!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-content:before{
+  content:"";position:absolute;z-index:0;pointer-events:none;
+  left:-6.7%;top:104px;bottom:-8%;width:calc(34% + 8.5%);
+  background:linear-gradient(160deg,#14263d 0%,#1c344e 100%);
+}
+.create-page .preview-paper[data-model="executive"] .preview-content>*{position:relative;z-index:1;min-width:0}
+.create-page .preview-paper[data-model="executive"] .preview-name{
+  grid-column:1/-1;grid-row:1;color:#14263d;font-size:clamp(17px,2.6vw,28px);
+  letter-spacing:-.8px;text-transform:uppercase;
+}
+.create-page .preview-paper[data-model="executive"] .preview-role{
+  grid-column:1/-1;grid-row:2;color:#a17d3e;font-weight:800;
+  letter-spacing:1.15px;text-transform:uppercase;margin:5px 0 18px;
+}
+.create-page .preview-paper[data-model="executive"] .cv-photo{
+  grid-column:1;grid-row:3;justify-self:center;width:72%;height:auto;aspect-ratio:4/5;
+  border:3px solid #c6a15b;border-radius:3px;margin:0 auto 12px;
+}
+.create-page .preview-paper[data-model="executive"] #pContact{
+  grid-column:1;grid-row:4;color:#fff;padding:0 5px 10px;
+  font-size:clamp(7px,.92vw,10px);line-height:1.55;
+}
+.create-page .preview-paper[data-model="executive"] .preview-content hr{display:none!important}
+.create-page .preview-paper[data-model="executive"] .preview-content h4{
+  font-size:clamp(7px,.9vw,9.5px);letter-spacing:.7px;margin:12px 0 6px;
+}
+.create-page .preview-paper[data-model="executive"] .preview-content p{
+  font-size:clamp(7px,.93vw,10px);line-height:1.48;white-space:pre-line;
+}
+.create-page .preview-paper[data-model="executive"] .preview-content h4:nth-of-type(1){grid-column:2;grid-row:3;color:#a17d3e}
+.create-page .preview-paper[data-model="executive"] #pSummary{grid-column:2;grid-row:4;color:#344255}
+.create-page .preview-paper[data-model="executive"] .preview-content h4:nth-of-type(2){grid-column:2;grid-row:5;color:#a17d3e}
+.create-page .preview-paper[data-model="executive"] #pExperience{grid-column:2;grid-row:6;color:#344255}
+.create-page .preview-paper[data-model="executive"] .preview-content h4:nth-of-type(3){grid-column:1;grid-row:5;color:#e7cc91}
+.create-page .preview-paper[data-model="executive"] #pEducation{grid-column:1;grid-row:6;color:#fff}
+.create-page .preview-paper[data-model="executive"] .preview-content h4:nth-of-type(4){grid-column:1;grid-row:7;color:#e7cc91}
+.create-page .preview-paper[data-model="executive"] #pSkills{grid-column:1;grid-row:8;color:#fff}
+.create-page .preview-paper[data-model="executive"] .preview-content h4:nth-of-type(5){grid-column:2;grid-row:7;color:#a17d3e}
+.create-page .preview-paper[data-model="executive"] #pLanguages{grid-column:2;grid-row:8;color:#344255}
+.create-page .preview-paper[data-model="executive"] .preview-content h4:nth-of-type(6){grid-column:2;grid-row:9;color:#a17d3e}
+.create-page .preview-paper[data-model="executive"] #pCertificates{grid-column:2;grid-row:10;color:#344255}
+
+/* CORPORATIVO — clean institutional header, photo and balanced two-column body */
+.create-page .preview-paper[data-model="corporate"]{
+  padding:0!important;border:1px solid #dce3e9!important;background:#fff;overflow:hidden;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-content{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  column-gap:6%;align-content:start;padding:0 7% 7%;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-content:before{
+  content:"";position:absolute;z-index:0;left:0;right:0;top:0;height:158px;
+  background:linear-gradient(115deg,#203b55,#345b76);
+}
+.create-page .preview-paper[data-model="corporate"] .preview-content>*{position:relative;z-index:1;min-width:0}
+.create-page .preview-paper[data-model="corporate"] .preview-name{
+  grid-column:1/-1;color:#fff;font-size:clamp(17px,2.6vw,27px);
+  text-transform:uppercase;letter-spacing:-.5px;padding:30px 118px 0 0;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-role{
+  grid-column:1/-1;color:#d7e3ec;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;margin:6px 118px 8px 0;
+}
+.create-page .preview-paper[data-model="corporate"] #pContact{
+  grid-column:1/-1;color:#e7eef3;font-size:clamp(7px,.9vw,9px);
+  line-height:1.5;margin:0 118px 20px 0;padding-bottom:14px;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-photo{
+  position:absolute!important;z-index:3!important;right:7%;top:28px;
+  width:88px;height:108px;object-fit:cover;border:3px solid #d5b878;
+  border-radius:5px;box-shadow:0 5px 16px #10283b35;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-content hr{
+  grid-column:1/-1;display:block;border:0;border-top:2px solid #d8e1e8;
+  width:100%;margin:0 0 12px;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-content h4{
+  color:#31536c;font-size:clamp(7px,.9vw,9.5px);letter-spacing:.65px;
+  border-bottom:1px solid #dce5eb;padding-bottom:5px;margin:12px 0 6px;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-content p{
+  color:#52616d;font-size:clamp(7px,.92vw,10px);line-height:1.48;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-content h4:nth-of-type(1),
+.create-page .preview-paper[data-model="corporate"] #pSummary,
+.create-page .preview-paper[data-model="corporate"] .preview-content h4:nth-of-type(2),
+.create-page .preview-paper[data-model="corporate"] #pExperience{grid-column:1/-1}
+.create-page .preview-paper[data-model="corporate"] .preview-content h4:nth-of-type(3),
+.create-page .preview-paper[data-model="corporate"] #pEducation,
+.create-page .preview-paper[data-model="corporate"] .preview-content h4:nth-of-type(4),
+.create-page .preview-paper[data-model="corporate"] #pSkills,
+.create-page .preview-paper[data-model="corporate"] .preview-content h4:nth-of-type(5),
+.create-page .preview-paper[data-model="corporate"] #pLanguages,
+.create-page .preview-paper[data-model="corporate"] .preview-content h4:nth-of-type(6),
+.create-page .preview-paper[data-model="corporate"] #pCertificates{grid-column:auto}
+.create-page .preview-paper[data-model="corporate"] .preview-content h4:nth-of-type(5),
+.create-page .preview-paper[data-model="corporate"] #pLanguages{grid-column:1}
+.create-page .preview-paper[data-model="corporate"] .preview-content h4:nth-of-type(6),
+.create-page .preview-paper[data-model="corporate"] #pCertificates{grid-column:2}
+
+/* PDF export uses the exact same layout at physical A4 pixel dimensions */
+.preview-paper.cvflash-pdf-sheet{
+  width:794px!important;min-width:794px!important;max-width:794px!important;
+  height:1122px!important;min-height:1122px!important;max-height:1122px!important;
+  aspect-ratio:auto!important;overflow:hidden!important;background:#fff!important;
+  box-sizing:border-box!important;box-shadow:none!important;
+}
+.preview-paper.cvflash-pdf-sheet .preview-content{
+  min-height:0!important;max-height:none!important;height:auto!important;
+  overflow:visible!important;transform-origin:top left!important;
+}
+.preview-paper.cvflash-pdf-sheet .preview-content p{overflow-wrap:anywhere!important}
+.preview-paper.cvflash-pdf-sheet[data-model="executive"] .preview-content:before{bottom:-8%!important}
+.preview-paper.cvflash-pdf-sheet[data-model="corporate"] .preview-content:before{height:205px!important}
+.preview-paper.cvflash-pdf-sheet[data-model="corporate"] .preview-content{padding:0 7% 7%!important}
+.preview-paper.cvflash-pdf-sheet .big-watermark,
+.preview-paper.cvflash-pdf-sheet:after{display:none!important;content:none!important}
+
+@media(max-width:650px){
+  .create-page .preview-wrap{display:flex!important;flex-direction:column;align-items:stretch}
+  .create-page .preview-paper{width:100%!important;aspect-ratio:210/297;min-height:0!important}
+  .create-page .preview-side{position:static!important;width:100%}
+  .create-page .preview-content .preview-name{font-size:clamp(16px,5vw,22px)}
+  .create-page .preview-content p{font-size:clamp(7px,2.1vw,9px)}
+  .create-page .preview-paper[data-model="executive"] .preview-content{column-gap:4%}
+  .create-page .preview-paper[data-model="executive"] .preview-content:before{left:-7%;width:calc(34% + 9%)}
+  .create-page .preview-paper[data-model="executive"] .cv-photo{width:76%;height:auto}
+  .create-page .preview-paper[data-model="corporate"] .cv-photo{width:70px;height:86px;right:7%;top:22px}
+  .create-page .preview-paper[data-model="corporate"] .preview-name{padding-top:24px;padding-right:88px}
+  .create-page .preview-paper[data-model="corporate"] .preview-role{padding-right:88px;margin-right:0}
+  .create-page .preview-paper[data-model="corporate"] #pContact{padding-right:88px;margin-right:0}
+}
