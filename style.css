@@ -814,3 +814,24 @@
  .preview-paper[data-model="corporate"] .preview-content h4{font-size:8px!important;margin-left:9px!important;margin-right:7px!important}
  .preview-paper[data-model="corporate"] .preview-content p{font-size:8px!important;line-height:1.45!important;margin-left:9px!important;margin-right:7px!important}
 }
+
+
+/* Header text stacking refinement for both reference layouts. */
+.preview-paper[data-model="executive"] .preview-name,
+.preview-paper[data-model="corporate"] .preview-name{
+  align-self:start!important;
+  padding-top:28px!important;
+}
+.preview-paper[data-model="executive"] .preview-role,
+.preview-paper[data-model="corporate"] .preview-role{
+  align-self:start!important;
+  transform:none!important;
+  padding-top:62px!important;
+  padding-bottom:0!important;
+}
+@media(max-width:650px){
+ .preview-paper[data-model="executive"] .preview-name,
+ .preview-paper[data-model="corporate"] .preview-name{padding-top:18px!important}
+ .preview-paper[data-model="executive"] .preview-role,
+ .preview-paper[data-model="corporate"] .preview-role{padding-top:49px!important}
+}
