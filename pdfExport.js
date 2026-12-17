@@ -35,7 +35,29 @@
     );
   }
 
-  function makePageCanvas(sourceCanvas, startY, pageHeight) {
+  function findCleanPageBreak(canvas, idealY, minY, maxY) {
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) return idealY;
+    const left = Math.floor(canvas.width * 0.04);
+    const right = Math.ceil(canvas.width * 0.96);
+    const step = 8;
+    const sampleWidth = Math.max(1, Math.floor((right - left) / step));
+    let bestY = idealY;
+    let bestScore = -1;
+    for (let y = Math.max(minY, 1); y <= Math.min(maxY, canvas.height - 1); y += 2) {
+      const row = context.getImageData(left, y, right - left, 1).data;
+      let light = 0;
+      for (let x = 0; x < row.length; x += 4 * step) {
+        if (row[x] > 246 && row[x + 1] > 246 && row[x + 2] > 246) light++;
+      }
+      const score = light / sampleWidth;
+      if (score > bestScore) { bestScore = score; bestY = y; }
+      if (score >= 0.995) return y;
+    }
+    return bestScore >= 0.985 ? bestY : idealY;
+  }
+
+  function makePageCanvas(sourceCanvas, startY, endY, pageHeight) {
     const page = document.createElement('canvas');
     page.width = sourceCanvas.width;
     page.height = pageHeight;
@@ -43,13 +65,9 @@
     if (!context) throw new Error('Não foi possível preparar uma página do PDF.');
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, page.width, page.height);
-    const sliceHeight = Math.min(pageHeight, sourceCanvas.height - startY);
+    const sliceHeight = Math.max(0, Math.min(endY, sourceCanvas.height) - startY);
     if (sliceHeight > 0) {
-      context.drawImage(
-        sourceCanvas,
-        0, startY, sourceCanvas.width, sliceHeight,
-        0, 0, sourceCanvas.width, sliceHeight
-      );
+      context.drawImage(sourceCanvas, 0, startY, sourceCanvas.width, sliceHeight, 0, 0, page.width, sliceHeight);
     }
     return page;
   }
@@ -103,13 +121,25 @@
       });
 
       const pageHeightPx = Math.round(canvas.width * PAGE_HEIGHT_MM / PAGE_WIDTH_MM);
-      const pageCount = Math.max(1, Math.ceil(canvas.height / pageHeightPx));
+      const pageRanges = [];
+      let pageStart = 0;
+      while (pageStart < canvas.height) {
+        const idealEnd = Math.min(pageStart + pageHeightPx, canvas.height);
+        if (idealEnd >= canvas.height) { pageRanges.push([pageStart, canvas.height]); break; }
+        const endY = findCleanPageBreak(canvas, idealEnd,
+          Math.max(pageStart + Math.round(pageHeightPx * 0.82), idealEnd - 180),
+          Math.min(canvas.height - 1, idealEnd + 180));
+        pageRanges.push([pageStart, endY]);
+        pageStart = endY;
+      }
+      const pageCount = Math.max(1, pageRanges.length);
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
 
       for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
         if (pageIndex > 0) pdf.addPage('a4', 'portrait');
-        const pageCanvas = makePageCanvas(canvas, pageIndex * pageHeightPx, pageHeightPx);
+        const [startY, endY] = pageRanges[pageIndex];
+        const pageCanvas = makePageCanvas(canvas, startY, endY, pageHeightPx);
         const image = pageCanvas.toDataURL('image/jpeg', 0.96);
         pdf.addImage(image, 'JPEG', 0, 0, PAGE_WIDTH_MM, PAGE_HEIGHT_MM, undefined, 'FAST');
         pageCanvas.width = 1;
