@@ -128,7 +128,7 @@
         if (idealEnd >= canvas.height) { pageRanges.push([pageStart, canvas.height]); break; }
         const endY = findCleanPageBreak(canvas, idealEnd,
           Math.max(pageStart + Math.round(pageHeightPx * 0.82), idealEnd - 180),
-          Math.min(canvas.height - 1, idealEnd + 180));
+          idealEnd);
         pageRanges.push([pageStart, endY]);
         pageStart = endY;
       }
