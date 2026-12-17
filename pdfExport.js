@@ -35,26 +35,27 @@
     );
   }
 
-  function findCleanPageBreak(canvas, idealY, minY, maxY) {
+  function findCleanPageBreak(canvas, idealY, minY) {
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) return idealY;
-    const left = Math.floor(canvas.width * 0.04);
-    const right = Math.ceil(canvas.width * 0.96);
-    const step = 8;
-    const sampleWidth = Math.max(1, Math.floor((right - left) / step));
-    let bestY = idealY;
-    let bestScore = -1;
-    for (let y = Math.max(minY, 1); y <= Math.min(maxY, canvas.height - 1); y += 2) {
-      const row = context.getImageData(left, y, right - left, 1).data;
-      let light = 0;
-      for (let x = 0; x < row.length; x += 4 * step) {
-        if (row[x] > 246 && row[x + 1] > 246 && row[x + 2] > 246) light++;
+    // Only break on a truly blank raster row: this avoids cutting through glyphs.
+    // Scan the whole printable width rather than sparse sample points.
+    const left = Math.floor(canvas.width * 0.025);
+    const width = Math.ceil(canvas.width * 0.95);
+    for (let y = Math.min(idealY, canvas.height - 1); y >= Math.max(minY, 1); y -= 2) {
+      const row = context.getImageData(left, y, width, 1).data;
+      let hasInk = false;
+      for (let i = 0; i < row.length; i += 4) {
+        if (row[i] < 242 || row[i + 1] < 242 || row[i + 2] < 242) {
+          hasInk = true;
+          break;
+        }
       }
-      const score = light / sampleWidth;
-      if (score > bestScore) { bestScore = score; bestY = y; }
-      if (score >= 0.995) return y;
+      if (!hasInk) return y;
     }
-    return bestScore >= 0.985 ? bestY : idealY;
+    // No safe blank row was found near the ideal page end.
+    // Use the exact A4 boundary rather than moving into a later section.
+    return idealY;
   }
 
   function makePageCanvas(sourceCanvas, startY, endY, pageHeight) {
@@ -126,9 +127,11 @@
       while (pageStart < canvas.height) {
         const idealEnd = Math.min(pageStart + pageHeightPx, canvas.height);
         if (idealEnd >= canvas.height) { pageRanges.push([pageStart, canvas.height]); break; }
-        const endY = findCleanPageBreak(canvas, idealEnd,
-          Math.max(pageStart + Math.round(pageHeightPx * 0.82), idealEnd - 180),
-          idealEnd);
+        const endY = findCleanPageBreak(
+          canvas,
+          idealEnd,
+          Math.max(pageStart + Math.round(pageHeightPx * 0.82), idealEnd - 180)
+        );
         pageRanges.push([pageStart, endY]);
         pageStart = endY;
       }
