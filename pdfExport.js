@@ -1,14 +1,8 @@
-/* CVFLASH PDF export — render the complete selected preview as one A4 page.
- * Cloning the full preview preserves CSS Grid placement, sidebars, photos and
- * model-specific backgrounds instead of rebuilding the CV from isolated blocks.
- */
+/* CVFLASH PDF export — render the selected CV as one correctly-sized A4 page. */
 (function () {
   'use strict';
-
   const PAGE_WIDTH_PX = 794;
   const PAGE_HEIGHT_PX = 1122;
-  const PAGE_WIDTH_MM = 210;
-  const PAGE_HEIGHT_MM = 297;
 
   function waitFrame() {
     return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -29,6 +23,16 @@
     await waitFrame();
   }
 
+  function measureContentHeight(content) {
+    const contentRect = content.getBoundingClientRect();
+    let bottom = contentRect.top;
+    content.querySelectorAll('.cv-header,.cv-body,.cv-section,.cv-photo').forEach(node => {
+      const rect = node.getBoundingClientRect();
+      if (rect.height) bottom = Math.max(bottom, rect.bottom);
+    });
+    return Math.max(content.scrollHeight, bottom - contentRect.top, contentRect.height);
+  }
+
   async function exportPdf(source, filename) {
     if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
       throw new Error('O motor PDF ainda está a carregar. Actualiza a página e tenta novamente.');
@@ -36,20 +40,18 @@
     if (!source) throw new Error('Não foi encontrada a pré-visualização do currículo.');
 
     const stage = document.createElement('div');
-    stage.className = 'cvflash-pdf-stage';
     stage.setAttribute('aria-hidden', 'true');
-    stage.style.cssText = 'position:fixed!important;left:0!important;top:0!important;width:' + PAGE_WIDTH_PX + 'px!important;height:' + PAGE_HEIGHT_PX + 'px!important;overflow:hidden!important;z-index:-1!important;pointer-events:none!important;opacity:1!important;';
-
+    stage.style.cssText = 'position:fixed!important;left:-10000px!important;top:0!important;width:794px!important;height:1122px!important;overflow:hidden!important;z-index:99999!important;pointer-events:none!important;background:#fff!important;';
     const sheet = source.cloneNode(true);
     sheet.removeAttribute('id');
     sheet.classList.add('pdf-export', 'cvflash-pdf-sheet');
     sheet.dataset.model = source.dataset.model || 'classic';
-    sheet.style.cssText += ';width:' + PAGE_WIDTH_PX + 'px!important;min-width:' + PAGE_WIDTH_PX + 'px!important;max-width:' + PAGE_WIDTH_PX + 'px!important;height:' + PAGE_HEIGHT_PX + 'px!important;min-height:' + PAGE_HEIGHT_PX + 'px!important;max-height:' + PAGE_HEIGHT_PX + 'px!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;transform:none!important;';
+    sheet.style.cssText += ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:1122px!important;min-height:1122px!important;max-height:1122px!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;transform:none!important;';
     sheet.querySelectorAll('.big-watermark').forEach(node => node.remove());
     sheet.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
     sheet.querySelectorAll('img').forEach(img => {
       img.removeAttribute('crossorigin');
-      img.style.visibility = img.getAttribute('src') ? 'visible' : 'hidden';
+      if (img.getAttribute('src')) img.style.visibility = 'visible';
     });
     stage.appendChild(sheet);
     document.body.appendChild(stage);
@@ -59,19 +61,18 @@
       const content = sheet.querySelector('.preview-content');
       if (content) {
         content.style.transform = 'none';
-        const naturalHeight = Math.max(content.scrollHeight, content.getBoundingClientRect().height);
-        const pagePadding = sheet.dataset.model === 'corporate' ? 48 : 92;
-        const availableHeight = PAGE_HEIGHT_PX - pagePadding;
+        const naturalHeight = measureContentHeight(content);
+        const availableHeight = PAGE_HEIGHT_PX - 64;
         const fitScale = naturalHeight > availableHeight ? availableHeight / naturalHeight : 1;
         content.style.transformOrigin = 'top left';
         content.style.transform = 'scale(' + fitScale.toFixed(4) + ')';
       }
-
+      await waitFrame();
       const canvas = await window.html2canvas(sheet, {
         scale: 2,
         useCORS: true,
         allowTaint: false,
-        backgroundColor: '#f8f7f4',
+        backgroundColor: '#ffffff',
         logging: false,
         width: PAGE_WIDTH_PX,
         height: PAGE_HEIGHT_PX,
@@ -80,17 +81,15 @@
         scrollX: 0,
         scrollY: 0
       });
-
-      const image = canvas.toDataURL('image/jpeg', 0.96);
+      const image = canvas.toDataURL('image/jpeg', 0.97);
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-      pdf.addImage(image, 'JPEG', 0, 0, PAGE_WIDTH_MM, PAGE_HEIGHT_MM, undefined, 'FAST');
+      pdf.addImage(image, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
       pdf.save(filename);
       return { pages: 1 };
     } finally {
       stage.remove();
     }
   }
-
   window.CVFlashPdf = { exportPdf };
 })();
