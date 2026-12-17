@@ -56,6 +56,17 @@
 
     try {
       await waitForAssets(sheet);
+      const content = sheet.querySelector('.preview-content');
+      if (content) {
+        content.style.transform = 'none';
+        const naturalHeight = Math.max(content.scrollHeight, content.getBoundingClientRect().height);
+        const pagePadding = sheet.dataset.model === 'corporate' ? 48 : 92;
+        const availableHeight = PAGE_HEIGHT_PX - pagePadding;
+        const fitScale = naturalHeight > availableHeight ? availableHeight / naturalHeight : 1;
+        content.style.transformOrigin = 'top left';
+        content.style.transform = 'scale(' + fitScale.toFixed(4) + ')';
+      }
+
       const canvas = await window.html2canvas(sheet, {
         scale: 2,
         useCORS: true,
