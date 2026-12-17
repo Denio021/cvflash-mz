@@ -970,3 +970,42 @@
     grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:5%;
   }
 }
+
+
+/* CVFLASH unified A4 pass: preview shows the complete content; PDF pagination handles page boundaries. */
+.create-page .preview-paper {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.create-page .preview-paper .preview-content {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.preview-paper.pdf-export,
+.preview-paper.pdf-export[data-model="classic"],
+.preview-paper.pdf-export[data-model="executive"],
+.preview-paper.pdf-export[data-model="corporate"] {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 1123px !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+.preview-paper.pdf-export .preview-content,
+.preview-paper.pdf-export .cv-body,
+.preview-paper.pdf-export .cv-main,
+.preview-paper.pdf-export .cv-sidebar,
+.preview-paper.pdf-export .cv-section {
+  max-height: none !important;
+  overflow: visible !important;
+}
+.preview-paper.pdf-export .preview-content p,
+.preview-paper.pdf-export .cv-section {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+@media (max-width: 1050px) {
+  .create-page .preview-paper { overflow: visible !important; }
+}
