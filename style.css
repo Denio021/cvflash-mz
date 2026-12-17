@@ -1009,3 +1009,126 @@
 @media (max-width: 1050px) {
   .create-page .preview-paper { overflow: visible !important; }
 }
+
+
+/* CVFLASH — redesign visual dos modelos Executivo e Corporativo.
+   A estrutura real coloca .cv-header e .cv-body dentro de .preview-content;
+   por isso a grelha é aplicada ao .cv-body, sem posicionamentos negativos. */
+.create-page .preview-paper[data-model="executive"]{
+  padding:0!important;border:1px solid #d8d4ca!important;border-top:6px solid #b99a62!important;
+  background:#fff!important;overflow:visible!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-content{
+  display:block!important;padding:0!important;min-height:0!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-header{
+  display:block!important;margin:0!important;padding:7% 8% 5%!important;
+  background:#172b43!important;border:0!important;border-bottom:3px solid #b99a62!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-name{
+  color:#fff!important;font-size:clamp(18px,2.6vw,28px)!important;
+  font-weight:800!important;letter-spacing:.025em!important;line-height:1.12!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-role{
+  color:#dfc58f!important;font-size:clamp(8px,1vw,11px)!important;
+  font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase!important;
+  margin:7px 0 10px!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-contact{
+  color:#e0e6ec!important;font-size:clamp(7px,.9vw,9px)!important;line-height:1.6!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-body{
+  display:grid!important;grid-template-columns:minmax(0, .78fr) minmax(0,1.55fr)!important;
+  grid-template-areas:"side main"!important;gap:5%!important;align-items:start!important;
+  padding:5% 7% 7%!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar{
+  grid-area:side!important;display:block!important;width:auto!important;min-width:0!important;
+  min-height:0!important;margin:0!important;padding:7% 9%!important;
+  background:#f2efe8!important;border-left:3px solid #b99a62!important;box-sizing:border-box!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-main{
+  grid-area:main!important;display:block!important;min-width:0!important;padding:0!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-photo{
+  display:block!important;width:76%!important;max-width:116px!important;aspect-ratio:4/5!important;
+  height:auto!important;object-fit:cover!important;border:3px solid #b99a62!important;
+  border-radius:3px!important;margin:0 auto 14px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section h4{
+  color:#9a7941!important;font-size:clamp(7px,.9vw,9.5px)!important;
+  font-weight:800!important;letter-spacing:.08em!important;text-transform:uppercase!important;
+  border:0!important;border-bottom:1px solid #d8d0c1!important;padding:0 0 5px!important;
+  margin:15px 0 7px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section p{
+  color:#414c59!important;font-size:clamp(7px,.92vw,10px)!important;
+  line-height:1.55!important;white-space:pre-line!important;overflow-wrap:anywhere!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar .cv-section p{color:#39424b!important}
+.create-page .preview-paper[data-model="executive"] .cv-main .cv-section h4{margin-top:3px!important}
+.create-page .preview-paper[data-model="executive"] .big-watermark{pointer-events:none}
+
+/* CORPORATIVO: cabeçalho institucional e duas colunas equilibradas. */
+.create-page .preview-paper[data-model="corporate"]{
+  padding:0!important;border:1px solid #d7e0e7!important;background:#fff!important;
+  overflow:visible!important;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-content{
+  display:block!important;padding:0!important;min-height:0!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header{
+  display:block!important;margin:0!important;padding:7% 8% 6%!important;
+  background:#203d56!important;border:0!important;border-bottom:5px solid #8da8ba!important;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-name{
+  color:#fff!important;font-size:clamp(18px,2.55vw,27px)!important;
+  font-weight:800!important;letter-spacing:.015em!important;line-height:1.12!important;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-role{
+  color:#c9dce8!important;font-size:clamp(8px,1vw,11px)!important;
+  font-weight:700!important;letter-spacing:.09em!important;text-transform:uppercase!important;
+  margin:7px 0 10px!important;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-contact{
+  color:#e5edf2!important;font-size:clamp(7px,.9vw,9px)!important;line-height:1.6!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-body{
+  display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(0,.82fr)!important;
+  grid-template-areas:"main side"!important;gap:6%!important;align-items:start!important;
+  padding:5% 8% 8%!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-main{
+  grid-area:main!important;display:block!important;min-width:0!important;padding:0!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-sidebar{
+  grid-area:side!important;display:block!important;min-width:0!important;width:auto!important;
+  min-height:0!important;margin:0!important;padding:5% 7%!important;
+  background:#f4f6f7!important;border-left:2px solid #9ab0bf!important;box-sizing:border-box!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-photo{
+  display:block!important;width:78%!important;max-width:112px!important;aspect-ratio:4/5!important;
+  height:auto!important;object-fit:cover!important;border:2px solid #8da8ba!important;
+  border-radius:4px!important;margin:0 auto 14px!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-section h4{
+  color:#294d68!important;font-size:clamp(7px,.9vw,9.5px)!important;
+  font-weight:800!important;letter-spacing:.07em!important;text-transform:uppercase!important;
+  border:0!important;border-bottom:1px solid #d4dfe6!important;padding:0 0 5px!important;
+  margin:15px 0 7px!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-section p{
+  color:#4d5d68!important;font-size:clamp(7px,.92vw,10px)!important;
+  line-height:1.55!important;white-space:pre-line!important;overflow-wrap:anywhere!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-main .cv-section h4{margin-top:3px!important}
+@media(max-width:650px){
+  .create-page .preview-paper[data-model="executive"] .cv-body{
+    grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr)!important;gap:4%!important;
+    padding:5% 5% 7%!important;
+  }
+  .create-page .preview-paper[data-model="corporate"] .cv-body{
+    grid-template-columns:minmax(0,1.45fr) minmax(0,.85fr)!important;gap:4%!important;
+    padding:5% 5% 7%!important;
+  }
+}
