@@ -835,3 +835,56 @@
  .preview-paper[data-model="executive"] .preview-role,
  .preview-paper[data-model="corporate"] .preview-role{padding-top:49px!important}
 }
+
+
+/* EXECUTIVE HEADER FIX — separate name and role into distinct rows */
+.preview-paper[data-model="executive"] .preview-content{
+  position:relative!important;
+  grid-template-rows:88px 44px auto auto auto auto auto auto auto auto!important;
+}
+.preview-paper[data-model="executive"] .cv-photo{
+  grid-column:1!important;
+  grid-row:1 / span 2!important;
+  align-self:center!important;
+}
+.preview-paper[data-model="executive"] .preview-name{
+  grid-column:2!important;
+  grid-row:1!important;
+  align-self:end!important;
+  margin:0 -34px 0 0!important;
+  padding:22px 24px 7px!important;
+  background:var(--exec-gold)!important;
+  color:#fff!important;
+  font:800 23px/1.15 Manrope,sans-serif!important;
+  letter-spacing:-.5px!important;
+  overflow-wrap:anywhere!important;
+}
+.preview-paper[data-model="executive"] .preview-role{
+  grid-column:2!important;
+  grid-row:2!important;
+  align-self:start!important;
+  margin:0 -34px 0 0!important;
+  padding:0 24px 15px!important;
+  transform:none!important;
+  background:var(--exec-gold)!important;
+  color:#fff!important;
+  font-size:11px!important;
+  line-height:1.4!important;
+  font-weight:600!important;
+}
+.preview-paper[data-model="executive"] #pContact{
+  grid-column:1!important;
+  grid-row:3!important;
+}
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(1){grid-column:2!important;grid-row:3!important}
+.preview-paper[data-model="executive"] #pSummary{grid-column:2!important;grid-row:4!important}
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(2){grid-column:2!important;grid-row:5!important}
+.preview-paper[data-model="executive"] #pExperience{grid-column:2!important;grid-row:6!important}
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(3){grid-column:1!important;grid-row:4!important}
+.preview-paper[data-model="executive"] #pEducation{grid-column:1!important;grid-row:5!important}
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(4){grid-column:1!important;grid-row:6!important}
+.preview-paper[data-model="executive"] #pSkills{grid-column:1!important;grid-row:7!important}
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(5){grid-column:1!important;grid-row:8!important}
+.preview-paper[data-model="executive"] #pLanguages{grid-column:1!important;grid-row:9!important}
+.preview-paper[data-model="executive"] .preview-content h4:nth-of-type(6){grid-column:2!important;grid-row:7!important}
+.preview-paper[data-model="executive"] #pCertificates{grid-column:2!important;grid-row:8!important}
