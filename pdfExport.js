@@ -81,7 +81,7 @@
 
     const stage = document.createElement('div');
     stage.setAttribute('aria-hidden', 'true');
-    stage.style.cssText = 'position:fixed!important;left:0!important;top:0!important;width:794px!important;height:auto!important;overflow:visible!important;z-index:-1!important;pointer-events:none!important;opacity:0!important;background:#fff!important;';
+    stage.style.cssText = 'position:fixed!important;left:-10000px!important;top:0!important;width:794px!important;height:auto!important;overflow:visible!important;z-index:-1!important;pointer-events:none!important;opacity:1!important;background:#fff!important;';
     const sheet = source.cloneNode(true);
     sheet.removeAttribute('id');
     sheet.classList.add('pdf-export', 'cvflash-pdf-sheet');
