@@ -206,3 +206,46 @@
 .create-page .preview-paper[data-model="corporate"] .cv-section p{
   line-height:1.52!important;
 }
+
+
+/* Fotografia no topo: apenas Executivo e Corporativo. */
+.create-page .preview-paper[data-model="executive"] .cv-header,
+.create-page .preview-paper[data-model="corporate"] .cv-header{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:18px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-identity,
+.create-page .preview-paper[data-model="corporate"] .cv-identity{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  width:auto!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-header .cv-photo,
+.create-page .preview-paper[data-model="corporate"] .cv-header .cv-photo{
+  order:2!important;
+  flex:0 0 88px!important;
+  width:88px!important;
+  height:110px!important;
+  min-height:110px!important;
+  max-height:110px!important;
+  margin:0 0 0 8px!important;
+  object-fit:cover!important;
+  object-position:center 25%!important;
+  border-radius:3px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-header .cv-photo[hidden],
+.create-page .preview-paper[data-model="corporate"] .cv-header .cv-photo[hidden]{
+  display:none!important;
+}
+@media(max-width:650px){
+  .create-page .preview-paper[data-model="executive"] .cv-header,
+  .create-page .preview-paper[data-model="corporate"] .cv-header{gap:10px!important}
+  .create-page .preview-paper[data-model="executive"] .cv-header .cv-photo,
+  .create-page .preview-paper[data-model="corporate"] .cv-header .cv-photo{
+    flex-basis:70px!important;width:70px!important;height:88px!important;
+    min-height:88px!important;max-height:88px!important;margin-left:4px!important;
+  }
+}
