@@ -1,0 +1,251 @@
+/* CVFLASH — modelos A4 dedicados: Executivo (BUGIS) e Corporativo (ASTORIA).
+   Este ficheiro é carregado depois de style.css e não altera o modelo Clássico. */
+.create-page .preview-paper[data-model="executive"],
+.create-page .preview-paper[data-model="corporate"]{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  aspect-ratio:210/297!important;height:auto!important;min-height:0!important;
+  max-height:none!important;padding:0!important;overflow:hidden!important;
+  position:relative!important;box-sizing:border-box!important;background:#fff!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-content,
+.create-page .preview-paper[data-model="corporate"] .preview-content{
+  position:relative!important;z-index:1!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-header,
+.create-page .preview-paper[data-model="corporate"] .cv-header{
+  position:relative!important;display:block!important;flex:none!important;
+  width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-identity,
+.create-page .preview-paper[data-model="corporate"] .cv-identity{
+  display:block!important;width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-name,
+.create-page .preview-paper[data-model="corporate"] .preview-name{
+  display:block!important;width:100%!important;max-width:100%!important;
+  overflow-wrap:anywhere!important;word-break:normal!important;
+  font-family:Manrope,sans-serif!important;font-weight:800!important;
+  font-size:clamp(16px,2.4vw,25px)!important;line-height:1.12!important;
+  letter-spacing:.01em!important;text-transform:uppercase!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-role,
+.create-page .preview-paper[data-model="corporate"] .preview-role{
+  display:block!important;width:100%!important;max-width:100%!important;
+  margin:6px 0 8px!important;font-size:9px!important;font-weight:700!important;
+  line-height:1.4!important;letter-spacing:.08em!important;text-transform:uppercase!important;
+  overflow-wrap:anywhere!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-contact,
+.create-page .preview-paper[data-model="corporate"] .preview-contact{
+  display:block!important;width:100%!important;max-width:100%!important;
+  margin:8px 0 0!important;font-size:8px!important;line-height:1.55!important;
+  overflow-wrap:anywhere!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-body,
+.create-page .preview-paper[data-model="corporate"] .cv-body{
+  display:grid!important;flex:1 1 auto!important;min-height:0!important;
+  width:100%!important;max-width:100%!important;margin:0!important;
+  align-items:stretch!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-main,
+.create-page .preview-paper[data-model="executive"] .cv-sidebar,
+.create-page .preview-paper[data-model="corporate"] .cv-main,
+.create-page .preview-paper[data-model="corporate"] .cv-sidebar{
+  display:block!important;position:relative!important;float:none!important;
+  inset:auto!important;transform:none!important;width:auto!important;max-width:100%!important;
+  min-width:0!important;min-height:0!important;height:auto!important;
+  margin:0!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-photo,
+.create-page .preview-paper[data-model="corporate"] .cv-photo{
+  display:block!important;position:static!important;float:none!important;transform:none!important;
+  width:min(100%,92px)!important;height:116px!important;min-height:116px!important;
+  max-height:116px!important;aspect-ratio:4/5!important;object-fit:cover!important;
+  object-position:center 25%!important;margin:0 auto 13px!important;
+  border-radius:3px!important;box-sizing:border-box!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-photo[hidden],
+.create-page .preview-paper[data-model="corporate"] .cv-photo[hidden]{display:none!important}
+.create-page .preview-paper[data-model="executive"] .cv-section,
+.create-page .preview-paper[data-model="corporate"] .cv-section{
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  height:auto!important;margin:0 0 13px!important;padding:0!important;
+  box-sizing:border-box!important;break-inside:avoid!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section h4,
+.create-page .preview-paper[data-model="corporate"] .cv-section h4{
+  display:block!important;max-width:100%!important;margin:0 0 6px!important;padding:0 0 5px!important;
+  font:800 8px/1.3 Manrope,sans-serif!important;letter-spacing:.08em!important;
+  text-transform:uppercase!important;overflow-wrap:anywhere!important;box-sizing:border-box!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section p,
+.create-page .preview-paper[data-model="corporate"] .cv-section p{
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0!important;padding:0!important;font-size:8px!important;line-height:1.48!important;
+  white-space:pre-line!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  box-sizing:border-box!important;
+}
+
+/* EXECUTIVO / BUGIS: cabeçalho carvão, dourado discreto e lateral cinza quente. */
+.create-page .preview-paper[data-model="executive"]{
+  border:1px solid #d6d2c9!important;border-top:5px solid #b99a62!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-header{
+  padding:24px 26px 19px!important;background:#20252b!important;
+  border-bottom:3px solid #c5a66b!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-name{color:#fff!important}
+.create-page .preview-paper[data-model="executive"] .preview-role{color:#e4c98d!important}
+.create-page .preview-paper[data-model="executive"] .preview-contact{color:#e5e7e9!important}
+.create-page .preview-paper[data-model="executive"] .cv-body{
+  grid-template-columns:minmax(0,.82fr) minmax(0,1.48fr)!important;
+  grid-template-areas:"side main"!important;gap:0!important;
+  padding:17px 19px 20px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar{
+  grid-area:side!important;background:#f0efeb!important;
+  border-left:3px solid #b99a62!important;padding:13px 11px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-main{
+  grid-area:main!important;background:#fff!important;padding:0 0 0 18px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-photo{border:2px solid #c5a66b!important}
+.create-page .preview-paper[data-model="executive"] .cv-section h4{
+  color:#98783f!important;border-bottom:1px solid #d9d1c3!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section p{color:#454b50!important}
+
+/* CORPORATIVO / ASTORIA: faixa azul dupla, conteúdo branco e coluna auxiliar azul-clara. */
+.create-page .preview-paper[data-model="corporate"]{
+  border:1px solid #d5dfe6!important;border-top:5px solid #244b68!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header{
+  padding:23px 27px 18px!important;background:#244b68!important;
+  border-bottom:7px solid #a9c1d0!important;
+  box-shadow:inset 0 -3px 0 #dce7ed!important;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-name{color:#fff!important}
+.create-page .preview-paper[data-model="corporate"] .preview-role{color:#d6e6ef!important}
+.create-page .preview-paper[data-model="corporate"] .preview-contact{color:#edf3f6!important}
+.create-page .preview-paper[data-model="corporate"] .cv-body{
+  grid-template-columns:minmax(0,1.48fr) minmax(0,.84fr)!important;
+  grid-template-areas:"main side"!important;gap:0!important;
+  padding:18px 23px 20px!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-main{
+  grid-area:main!important;background:#fff!important;padding:0 18px 0 0!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-sidebar{
+  grid-area:side!important;background:#f1f5f7!important;
+  border-left:2px solid #a9bdca!important;padding:13px 11px!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-photo{border:2px solid #8daabd!important}
+.create-page .preview-paper[data-model="corporate"] .cv-section h4{
+  color:#315b78!important;border-bottom:1px solid #d6e0e6!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-section p{color:#4d5b65!important}
+
+/* A escala da folha mantém as duas colunas legíveis também em ecrãs pequenos. */
+@media(max-width:650px){
+  .create-page .preview-paper[data-model="executive"] .cv-header,
+  .create-page .preview-paper[data-model="corporate"] .cv-header{padding:20px 19px 15px!important}
+  .create-page .preview-paper[data-model="executive"] .cv-body,
+  .create-page .preview-paper[data-model="corporate"] .cv-body{padding:13px 13px 16px!important}
+  .create-page .preview-paper[data-model="executive"] .cv-main{padding-left:12px!important}
+  .create-page .preview-paper[data-model="corporate"] .cv-main{padding-right:12px!important}
+  .create-page .preview-paper[data-model="executive"] .cv-sidebar,
+  .create-page .preview-paper[data-model="corporate"] .cv-sidebar{padding:10px 8px!important}
+  .create-page .preview-paper[data-model="executive"] .cv-section p,
+  .create-page .preview-paper[data-model="corporate"] .cv-section p{font-size:7px!important;line-height:1.42!important}
+}
+
+
+/* Refinamento subtil baseado nas referências originais enviadas pelo utilizador.
+   Mantém a composição, os modelos e a lógica de exportação existentes. */
+.create-page .preview-paper[data-model="executive"] .cv-header{
+  background:#172b43!important;
+  border-bottom-color:#c6a66b!important;
+}
+.create-page .preview-paper[data-model="executive"]{
+  border-top-color:#c6a66b!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-role,
+.create-page .preview-paper[data-model="executive"] .cv-section h4{
+  color:#a48650!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar{
+  background:#f1eee7!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-photo{
+  border-color:#c6a66b!important;
+  box-shadow:0 2px 8px rgba(23,43,67,.10)!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header{
+  background:#203d56!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-sidebar{
+  background:#f2f5f7!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-photo{
+  box-shadow:0 2px 8px rgba(32,61,86,.10)!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section,
+.create-page .preview-paper[data-model="corporate"] .cv-section{
+  margin-bottom:15px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section h4,
+.create-page .preview-paper[data-model="corporate"] .cv-section h4{
+  letter-spacing:.075em!important;
+  padding-bottom:6px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section p,
+.create-page .preview-paper[data-model="corporate"] .cv-section p{
+  line-height:1.52!important;
+}
+
+
+/* Fotografia no topo: apenas Executivo e Corporativo. */
+.create-page .preview-paper[data-model="executive"] .cv-header,
+.create-page .preview-paper[data-model="corporate"] .cv-header{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:18px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-identity,
+.create-page .preview-paper[data-model="corporate"] .cv-identity{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  width:auto!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-header .cv-photo,
+.create-page .preview-paper[data-model="corporate"] .cv-header .cv-photo{
+  order:2!important;
+  flex:0 0 88px!important;
+  width:88px!important;
+  height:110px!important;
+  min-height:110px!important;
+  max-height:110px!important;
+  margin:0 0 0 8px!important;
+  object-fit:cover!important;
+  object-position:center 25%!important;
+  border-radius:3px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-header .cv-photo[hidden],
+.create-page .preview-paper[data-model="corporate"] .cv-header .cv-photo[hidden]{
+  display:none!important;
+}
+@media(max-width:650px){
+  .create-page .preview-paper[data-model="executive"] .cv-header,
+  .create-page .preview-paper[data-model="corporate"] .cv-header{gap:10px!important}
+  .create-page .preview-paper[data-model="executive"] .cv-header .cv-photo,
+  .create-page .preview-paper[data-model="corporate"] .cv-header .cv-photo{
+    flex-basis:70px!important;width:70px!important;height:88px!important;
+    min-height:88px!important;max-height:88px!important;margin-left:4px!important;
+  }
+}
