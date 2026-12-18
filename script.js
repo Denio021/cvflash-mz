@@ -293,13 +293,9 @@ function updatePreview() {
   const photo = document.getElementById('pPhoto');
   if (photo) {
     if (cvPhotoData && (selectedModel === 'executive' || selectedModel === 'corporate')) {
-      photo.onerror = () => { photo.hidden = true; };
-      photo.onload = () => { photo.hidden = false; };
       photo.src = cvPhotoData;
       photo.hidden = false;
     } else {
-      photo.onerror = null;
-      photo.onload = null;
       photo.removeAttribute('src');
       photo.hidden = true;
     }
