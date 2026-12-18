@@ -1135,8 +1135,7 @@
 
 
 
-/* Correcção pontual das fotografias nos modelos Executivo e Corporativo.
-   Mantém a foto no fluxo normal da coluna lateral, sem sobrepor secções. */
+/* Ajuste discreto da moldura da fotografia: não altera a composição dos modelos. */
 .create-page .preview-paper[data-model="executive"] .cv-sidebar .cv-photo,
 .create-page .preview-paper[data-model="corporate"] .cv-sidebar .cv-photo{
   position:static!important;
@@ -1144,12 +1143,16 @@
   float:none!important;
   transform:none!important;
   display:block!important;
-  width:min(78%,116px)!important;
-  height:auto!important;
+  width:min(100%,104px)!important;
+  height:130px!important;
+  min-height:130px!important;
+  max-height:130px!important;
   aspect-ratio:4 / 5!important;
-  max-width:100%!important;
   object-fit:cover!important;
-  object-position:center center!important;
+  object-position:center 25%!important;
+  overflow:hidden!important;
+  font-size:0!important;
+  color:transparent!important;
   margin:0 auto 14px!important;
   flex:none!important;
   box-sizing:border-box!important;
