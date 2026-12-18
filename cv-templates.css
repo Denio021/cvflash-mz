@@ -249,3 +249,13 @@
     min-height:88px!important;max-height:88px!important;margin-left:4px!important;
   }
 }
+
+/* Ajuste isolado: posicionamento do nome no cabeçalho do modelo Corporativo. */
+.create-page .preview-paper[data-model="corporate"] .preview-name{
+  padding-left:14px!important;
+}
+@media(max-width:650px){
+  .create-page .preview-paper[data-model="corporate"] .preview-name{
+    padding-left:8px!important;
+  }
+}
