@@ -162,3 +162,47 @@
   .create-page .preview-paper[data-model="executive"] .cv-section p,
   .create-page .preview-paper[data-model="corporate"] .cv-section p{font-size:7px!important;line-height:1.42!important}
 }
+
+
+/* Refinamento subtil baseado nas referências originais enviadas pelo utilizador.
+   Mantém a composição, os modelos e a lógica de exportação existentes. */
+.create-page .preview-paper[data-model="executive"] .cv-header{
+  background:#172b43!important;
+  border-bottom-color:#c6a66b!important;
+}
+.create-page .preview-paper[data-model="executive"]{
+  border-top-color:#c6a66b!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-role,
+.create-page .preview-paper[data-model="executive"] .cv-section h4{
+  color:#a48650!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar{
+  background:#f1eee7!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-photo{
+  border-color:#c6a66b!important;
+  box-shadow:0 2px 8px rgba(23,43,67,.10)!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header{
+  background:#203d56!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-sidebar{
+  background:#f2f5f7!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-photo{
+  box-shadow:0 2px 8px rgba(32,61,86,.10)!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section,
+.create-page .preview-paper[data-model="corporate"] .cv-section{
+  margin-bottom:15px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section h4,
+.create-page .preview-paper[data-model="corporate"] .cv-section h4{
+  letter-spacing:.075em!important;
+  padding-bottom:6px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section p,
+.create-page .preview-paper[data-model="corporate"] .cv-section p{
+  line-height:1.52!important;
+}
