@@ -49,6 +49,7 @@ module.exports = async function handler(req, res) {
   }
 
   let browser;
+  let stage = 'validar-pedido';
   try {
     const body = req.body || {};
     const model = String(body.model || '');
@@ -70,8 +71,11 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Preenche pelo menos o nome e a área profissional.' });
     }
 
+    stage = 'carregar-dependencias';
     const chromium = (await import('@sparticuz/chromium')).default;
     const puppeteer = require('puppeteer-core');
+    chromium.setGraphicsMode = false;
+    stage = 'iniciar-chromium';
     browser = await puppeteer.launch({
       args: chromium.args,
       defaultViewport: { width: 794, height: 1123, deviceScaleFactor: 1 },
@@ -79,6 +83,7 @@ module.exports = async function handler(req, res) {
       headless: 'shell'
     });
 
+    stage = 'abrir-pagina-cvflash';
     const page = await browser.newPage();
     page.setDefaultNavigationTimeout(30000);
     page.setDefaultTimeout(15000);
@@ -88,6 +93,7 @@ module.exports = async function handler(req, res) {
       { timeout: 30000 }
     );
 
+    stage = 'montar-curriculo';
     await page.evaluate(({ fields, model, photoData }) => {
       if (typeof window.fillFormField !== 'function' || typeof window.selectModel !== 'function') {
         throw new Error('CV preview scripts did not initialize.');
@@ -126,11 +132,13 @@ module.exports = async function handler(req, res) {
       sheet.style.setProperty('box-sizing', 'border-box', 'important');
     }, { fields, model, photoData });
 
+    stage = 'preparar-fontes-e-imagens';
     await page.evaluate(async () => {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       await Promise.all(Array.from(document.images).map(img => img.decode().catch(() => undefined)));
     });
     await page.emulateMediaType('print');
+    stage = 'converter-para-pdf';
     const pdf = await page.pdf({
       format: 'A4',
       printBackground: true,
@@ -152,8 +160,10 @@ module.exports = async function handler(req, res) {
     if (error.message === 'FIELD_TOO_LONG') {
       return res.status(413).json({ error: 'Um dos campos ultrapassa o limite permitido.' });
     }
-    console.error('CVFLASH Chromium PDF error:', error);
-    return res.status(500).json({ error: 'Não foi possível gerar o PDF agora. Tenta novamente.' });
+    console.error('CVFLASH Chromium PDF error at stage ' + stage + ':', error);
+    return res.status(500).json({
+      error: 'Falha na etapa: ' + stage + '. ' + String(error && error.message || 'Erro desconhecido').slice(0, 240)
+    });
   } finally {
     if (browser) {
       try { await browser.close(); } catch (_) {}
