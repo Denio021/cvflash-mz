@@ -88,7 +88,14 @@
     sheet.removeAttribute('id');
     sheet.classList.add('pdf-export', 'cvflash-pdf-sheet');
     sheet.dataset.model = source.dataset.model || 'classic';
-    sheet.style.cssText += ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:auto!important;min-height:1123px!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;';
+    const model = sheet.dataset.model;
+    const usesFixedA4Layout = model === 'executive' || model === 'corporate';
+    // Classic keeps its proven content-driven export. Executive and Corporate
+    // retain the same fixed A4 canvas used by their live preview, so flex/grid
+    // columns do not collapse upward when the export clone is rendered.
+    sheet.style.cssText += usesFixedA4Layout
+      ? ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:1123px!important;min-height:1123px!important;max-height:1123px!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;transform:none!important;'
+      : ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:auto!important;min-height:1123px!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;';
     sheet.querySelectorAll('.big-watermark').forEach(node => node.remove());
     sheet.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
     sheet.querySelectorAll('img').forEach(img => {
@@ -98,9 +105,10 @@
     const content = sheet.querySelector('.preview-content');
     if (content) {
       content.style.transform = 'none';
-      content.style.height = 'auto';
-      content.style.maxHeight = 'none';
-      content.style.overflow = 'visible';
+      content.style.height = usesFixedA4Layout ? '100%' : 'auto';
+      content.style.minHeight = usesFixedA4Layout ? '0' : '1123px';
+      content.style.maxHeight = usesFixedA4Layout ? '1123px' : 'none';
+      content.style.overflow = usesFixedA4Layout ? 'hidden' : 'visible';
     }
 
     stage.appendChild(sheet);
