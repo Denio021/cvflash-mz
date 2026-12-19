@@ -389,3 +389,54 @@
   margin-top:2px!important;
   line-height:1.35!important;
 }
+
+
+/* CORPORATIVO: nome, profissão e contactos num único eixo visual.
+   O bloco avança ligeiramente para a esquerda; todos os campos começam/alinh am
+   pelo mesmo eixo central, sem deslocamentos individuais. */
+.create-page .preview-paper[data-model="corporate"] .cv-header .cv-identity{
+  flex:1 1 0!important;
+  width:auto!important;
+  max-width:calc(100% - 102px)!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  transform:translateX(-6px)!important;
+  margin:0!important;
+  padding:0!important;
+  gap:1px!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header .preview-name,
+.create-page .preview-paper[data-model="corporate"] .cv-header .preview-role,
+.create-page .preview-paper[data-model="corporate"] .cv-header .preview-contact{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  text-align:center!important;
+  text-indent:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  transform:none!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header .preview-role{
+  margin-top:4px!important;
+  margin-bottom:1px!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header .preview-contact{
+  margin-top:1px!important;
+  line-height:1.35!important;
+  text-align:center!important;
+}
+@media(max-width:650px){
+  .create-page .preview-paper[data-model="corporate"] .cv-header .cv-identity{
+    transform:translateX(-4px)!important;
+  }
+}
