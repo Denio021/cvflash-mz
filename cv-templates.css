@@ -514,3 +514,16 @@
     max-height:88px!important;
   }
 }
+
+
+/* Ajuste fino solicitado: alinhar visualmente o bloco de identificação
+   pela linha da área profissional e deslocá-lo mais para a esquerda,
+   mantendo nome, profissão e contactos como um único conjunto. */
+.create-page .preview-paper[data-model="corporate"] .cv-header .cv-identity{
+  transform:translateX(-18px)!important;
+}
+@media(max-width:650px){
+  .create-page .preview-paper[data-model="corporate"] .cv-header .cv-identity{
+    transform:translateX(-12px)!important;
+  }
+}
