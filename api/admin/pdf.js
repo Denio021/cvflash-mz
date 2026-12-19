@@ -8,7 +8,17 @@ const FIELD_LIMITS = {
   summary: 2500, experience: 4000, education: 3000, skills: 2500,
   languages: 1200, certificates: 1800
 };
-function isAllowedOrigin(value) {\n  try {\n    const url = new URL(value);\n    return url.protocol === 'https:' && url.hostname.startsWith('cvflash-mz') && url.hostname.endsWith('.vercel.app');\n  } catch (_) { return false; }\n}
+
+function isAllowedOrigin(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' &&
+      (url.hostname === 'cvflash-mz.vercel.app' ||
+       (url.hostname.startsWith('cvflash-mz-') && url.hostname.endsWith('.vercel.app')));
+  } catch (_) {
+    return false;
+  }
+}
 
 function cleanFields(input) {
   const result = {};
@@ -34,7 +44,7 @@ module.exports = async function handler(req, res) {
   if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
 
   const origin = req.headers.origin || '';
-  if (!ALLOWED_ORIGINS.has(origin)) {
+  if (!isAllowedOrigin(origin)) {
     return res.status(400).json({ error: 'Origem não autorizada para gerar o PDF.' });
   }
 
@@ -45,7 +55,17 @@ module.exports = async function handler(req, res) {
     if (!ALLOWED_MODELS.has(model)) {
       return res.status(400).json({ error: 'Este laboratório aceita apenas Executivo e Corporativo.' });
     }
-    const fields = cleanFields(body.fields || {});\n    const photoData = typeof body.photoData === 'string' ? body.photoData : '';\n    if (photoData && (photoData.indexOf('data:image/jpeg;base64,') !== 0 || !/^[A-Za-z0-9+/=]+$/.test(photoData.slice(23)) || photoData.length > 1500000)) {\n      return res.status(413).json({ error: 'A fotografia é inválida ou demasiado grande. Escolhe outra imagem.' });\n    }
+
+    const fields = cleanFields(body.fields || {});
+    const photoData = typeof body.photoData === 'string' ? body.photoData : '';
+    if (photoData && (
+      !photoData.startsWith('data:image/jpeg;base64,') ||
+      !/^[A-Za-z0-9+/=]+$/.test(photoData.slice(23)) ||
+      photoData.length > 1500000
+    )) {
+      return res.status(413).json({ error: 'A fotografia é inválida ou demasiado grande. Escolhe outra imagem.' });
+    }
+
     if (!fields.name || !fields.role) {
       return res.status(400).json({ error: 'Preenche pelo menos o nome e a área profissional.' });
     }
@@ -63,7 +83,10 @@ module.exports = async function handler(req, res) {
     page.setDefaultNavigationTimeout(30000);
     page.setDefaultTimeout(15000);
     await page.goto(origin + '/criar/', { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForFunction(() => typeof window.fillFormField === 'function' && typeof window.selectModel === 'function', { timeout: 30000 });
+    await page.waitForFunction(
+      () => typeof window.fillFormField === 'function' && typeof window.selectModel === 'function',
+      { timeout: 30000 }
+    );
 
     await page.evaluate(({ fields, model, photoData }) => {
       if (typeof window.fillFormField !== 'function' || typeof window.selectModel !== 'function') {
@@ -72,9 +95,13 @@ module.exports = async function handler(req, res) {
       for (const [key, value] of Object.entries(fields)) window.fillFormField(key, value);
       window.selectModel(model, false);
       if (typeof window.syncFormToPreview === 'function') window.syncFormToPreview();
+
       if (photoData) {
         const photo = document.getElementById('pPhoto');
-        if (photo) { photo.src = photoData; photo.hidden = false; }
+        if (photo) {
+          photo.src = photoData;
+          photo.hidden = false;
+        }
       }
 
       const source = document.getElementById('previewPaper');
@@ -122,7 +149,9 @@ module.exports = async function handler(req, res) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     return res.status(200).send(Buffer.from(pdf));
   } catch (error) {
-    if (error.message === 'FIELD_TOO_LONG') return res.status(413).json({ error: 'Um dos campos ultrapassa o limite permitido.' });
+    if (error.message === 'FIELD_TOO_LONG') {
+      return res.status(413).json({ error: 'Um dos campos ultrapassa o limite permitido.' });
+    }
     console.error('CVFLASH Chromium PDF error:', error);
     return res.status(500).json({ error: 'Não foi possível gerar o PDF agora. Tenta novamente.' });
   } finally {
@@ -131,4 +160,5 @@ module.exports = async function handler(req, res) {
     }
   }
 };
-\nmodule.exports.config = { maxDuration: 60 };\n
+
+module.exports.config = { maxDuration: 60 };
