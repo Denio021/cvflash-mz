@@ -249,3 +249,29 @@
     min-height:88px!important;max-height:88px!important;margin-left:4px!important;
   }
 }
+
+/* Centraliza o nome e a área profissional como um único bloco no cabeçalho Corporativo. */
+.create-page .preview-paper[data-model="corporate"] .preview-name,
+.create-page .preview-paper[data-model="corporate"] .preview-role{
+  text-align:center!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+/* Alinhamento conjunto do nome e da área profissional no cabeçalho Corporativo. */
+.create-page .preview-paper[data-model="corporate"] .cv-header .cv-identity{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  text-align:center!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header .preview-name,
+.create-page .preview-paper[data-model="corporate"] .cv-header .preview-role{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  text-align:center!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
