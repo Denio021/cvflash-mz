@@ -94,7 +94,7 @@
     // retain the same fixed A4 canvas used by their live preview, so flex/grid
     // columns do not collapse upward when the export clone is rendered.
     sheet.style.cssText += usesFixedA4Layout
-      ? ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:auto!important;min-height:1123px!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;'
+      ? ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:1122px!important;min-height:1122px!important;max-height:1122px!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;'
       : ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:auto!important;min-height:1123px!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;';
     sheet.querySelectorAll('.big-watermark').forEach(node => node.remove());
     sheet.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
@@ -105,17 +105,26 @@
     const content = sheet.querySelector('.preview-content');
     if (content) {
       content.style.transform = 'none';
-      content.style.height = usesFixedA4Layout ? '1123px' : 'auto';
-      content.style.minHeight = usesFixedA4Layout ? '1123px' : '1123px';
-      content.style.maxHeight = 'none';
-      content.style.overflow = 'visible';
+      if (usesFixedA4Layout) {
+        // Match the live preview: the A4 sheet has a definite height and its
+        // inner flex container fills that height, allowing the grid body to
+        // distribute the available vertical space instead of collapsing up.
+        content.style.setProperty('height', '100%', 'important');
+        content.style.setProperty('min-height', '0', 'important');
+        content.style.setProperty('max-height', 'none', 'important');
+        content.style.setProperty('overflow', 'visible', 'important');
+      } else {
+        content.style.height = 'auto';
+        content.style.maxHeight = 'none';
+        content.style.overflow = 'visible';
+      }
     }
 
     if (usesFixedA4Layout) {
-      // Let genuinely longer CV content extend below the first A4 sheet so the
-      // existing page-splitting logic can paginate it instead of clipping it.
+      // Preserve pagination for genuinely long CVs: nested columns may extend
+      // beyond the first A4 sheet and be measured by the existing page splitter.
       sheet.querySelectorAll('.cv-body, .cv-main, .cv-sidebar').forEach(node => {
-        node.style.overflow = 'visible';
+        node.style.setProperty('overflow', 'visible', 'important');
       });
     }
 
