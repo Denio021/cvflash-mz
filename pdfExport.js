@@ -40,6 +40,9 @@
     if (!source) throw new Error('Não foi encontrada a pré-visualização do currículo.');
 
     const stage = document.createElement('div');
+    // Reaplica o escopo CSS da página de criação à cópia usada no PDF.
+    // Os modelos Executivo e Corporativo dependem de .create-page .preview-paper.
+    stage.classList.add('create-page', 'pdf-export-stage');
     stage.setAttribute('aria-hidden', 'true');
     stage.style.cssText = 'position:fixed!important;left:-10000px!important;top:0!important;width:794px!important;height:1122px!important;overflow:hidden!important;z-index:99999!important;pointer-events:none!important;background:#fff!important;';
     const sheet = source.cloneNode(true);
