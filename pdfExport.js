@@ -1,6 +1,15 @@
-/* CVFLASH PDF export — imprime a própria pré-visualização, sem reconstruir o currículo. */
+/* CVFLASH A4 export engine — paginates the complete rendered CV without shrinking it. */
 (function () {
   'use strict';
+
+  const PAGE_WIDTH_PX = 794;
+  const PAGE_HEIGHT_PX = 1123;
+  const PAGE_WIDTH_MM = 210;
+  const PAGE_HEIGHT_MM = 297;
+
+  function nextPaint() {
+    return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }
 
   async function waitForAssets(root) {
     if (document.fonts && document.fonts.ready) {
@@ -14,81 +23,139 @@
         img.addEventListener('error', resolve, { once: true });
       });
     }));
+    await nextPaint();
+  }
+
+  function getFullHeight(sheet) {
+    const rect = sheet.getBoundingClientRect();
+    return Math.max(
+      Math.ceil(sheet.scrollHeight || 0),
+      Math.ceil(rect.height || 0),
+      Math.ceil(sheet.querySelector('.preview-content')?.scrollHeight || 0)
+    );
+  }
+
+  function findCleanPageBreak(canvas, idealY, minY) {
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) return idealY;
+    // Only break on a truly blank raster row: this avoids cutting through glyphs.
+    // Scan the whole printable width rather than sparse sample points.
+    const left = Math.floor(canvas.width * 0.025);
+    const width = Math.ceil(canvas.width * 0.95);
+    for (let y = Math.min(idealY, canvas.height - 1); y >= Math.max(minY, 1); y -= 2) {
+      const row = context.getImageData(left, y, width, 1).data;
+      let hasInk = false;
+      for (let i = 0; i < row.length; i += 4) {
+        if (row[i] < 242 || row[i + 1] < 242 || row[i + 2] < 242) {
+          hasInk = true;
+          break;
+        }
+      }
+      if (!hasInk) return y;
+    }
+    // No safe blank row was found near the ideal page end.
+    // Use the exact A4 boundary rather than moving into a later section.
+    return idealY;
+  }
+
+  function makePageCanvas(sourceCanvas, startY, endY, pageHeight) {
+    const page = document.createElement('canvas');
+    page.width = sourceCanvas.width;
+    page.height = pageHeight;
+    const context = page.getContext('2d');
+    if (!context) throw new Error('Não foi possível preparar uma página do PDF.');
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, page.width, page.height);
+    const sliceHeight = Math.max(0, Math.min(endY, sourceCanvas.height) - startY);
+    if (sliceHeight > 0) {
+      context.drawImage(sourceCanvas, 0, startY, sourceCanvas.width, sliceHeight, 0, 0, page.width, sliceHeight);
+    }
+    return page;
   }
 
   async function exportPdf(source, filename) {
+    if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+      throw new Error('O motor PDF ainda está a carregar. Actualiza a página e tenta novamente.');
+    }
     if (!source) throw new Error('Não foi encontrada a pré-visualização do currículo.');
 
-    // A folha impressa é o próprio elemento da pré-visualização.
-    // Não existe clone, canvas, escala adicional nem segundo layout para o PDF.
-    await waitForAssets(source);
-
-    const printStyle = document.createElement('style');
-    printStyle.id = 'cvflash-print-style';
-    printStyle.textContent = `
-      @page { size: A4 portrait; margin: 0; }
-      @media print {
-        html, body {
-          width: 210mm !important;
-          min-width: 210mm !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          background: #fff !important;
-          -webkit-print-color-adjust: exact !important;
-          print-color-adjust: exact !important;
-        }
-        body * { visibility: hidden !important; }
-        #previewPaper, #previewPaper * { visibility: visible !important; }
-        #previewPaper {
-          display: block !important;
-          position: absolute !important;
-          left: 0 !important;
-          top: 0 !important;
-          width: 210mm !important;
-          min-width: 210mm !important;
-          max-width: 210mm !important;
-          height: 297mm !important;
-          min-height: 297mm !important;
-          max-height: 297mm !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          aspect-ratio: auto !important;
-          overflow: hidden !important;
-          box-sizing: border-box !important;
-          transform: none !important;
-          box-shadow: none !important;
-        }
-        #previewPaper .preview-content {
-          width: 100% !important;
-          height: 100% !important;
-          min-height: 100% !important;
-          margin: 0 !important;
-          transform: none !important;
-        }
-        #previewPaper .big-watermark { display: none !important; }
-      }
-    `;
-    document.head.appendChild(printStyle);
-
-    const previousTitle = document.title;
-    const safeTitle = String(filename || 'CVFLASH-curriculo').replace(/\\.pdf$/i, '');
-    document.title = safeTitle;
-    const cleanup = () => {
-      printStyle.remove();
-      document.title = previousTitle;
-      window.removeEventListener('afterprint', cleanup);
-    };
-    window.addEventListener('afterprint', cleanup);
-
-    // Pequeno atraso para o navegador aplicar as regras de impressão antes do diálogo.
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    try {
-      window.print();
-    } catch (error) {
-      cleanup();
-      throw error;
+    const stage = document.createElement('div');
+    // Preserve the CSS scope used by the live preview for Executive and Corporate.
+    stage.classList.add('create-page', 'pdf-export-stage');
+    stage.setAttribute('aria-hidden', 'true');
+    stage.style.cssText = 'position:fixed!important;left:-10000px!important;top:0!important;width:794px!important;height:auto!important;overflow:visible!important;z-index:-1!important;pointer-events:none!important;opacity:1!important;background:#fff!important;';
+    const sheet = source.cloneNode(true);
+    sheet.removeAttribute('id');
+    sheet.classList.add('pdf-export', 'cvflash-pdf-sheet');
+    sheet.dataset.model = source.dataset.model || 'classic';
+    sheet.style.cssText += ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:auto!important;min-height:1123px!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;';
+    sheet.querySelectorAll('.big-watermark').forEach(node => node.remove());
+    sheet.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    sheet.querySelectorAll('img').forEach(img => {
+      img.removeAttribute('crossorigin');
+      if (img.getAttribute('src')) img.style.visibility = 'visible';
+    });
+    const content = sheet.querySelector('.preview-content');
+    if (content) {
+      content.style.transform = 'none';
+      content.style.height = 'auto';
+      content.style.maxHeight = 'none';
+      content.style.overflow = 'visible';
     }
-    return { pages: 1, method: 'browser-print' };
+
+    stage.appendChild(sheet);
+    document.body.appendChild(stage);
+
+    try {
+      await waitForAssets(sheet);
+      const fullHeight = getFullHeight(sheet);
+      const canvas = await window.html2canvas(sheet, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: '#ffffff',
+        logging: false,
+        width: PAGE_WIDTH_PX,
+        height: fullHeight,
+        windowWidth: PAGE_WIDTH_PX,
+        windowHeight: Math.max(PAGE_HEIGHT_PX, fullHeight),
+        scrollX: 0,
+        scrollY: 0
+      });
+
+      const pageHeightPx = Math.round(canvas.width * PAGE_HEIGHT_MM / PAGE_WIDTH_MM);
+      const pageRanges = [];
+      let pageStart = 0;
+      while (pageStart < canvas.height) {
+        const idealEnd = Math.min(pageStart + pageHeightPx, canvas.height);
+        if (idealEnd >= canvas.height) { pageRanges.push([pageStart, canvas.height]); break; }
+        const endY = findCleanPageBreak(
+          canvas,
+          idealEnd,
+          Math.max(pageStart + Math.round(pageHeightPx * 0.82), idealEnd - 180)
+        );
+        pageRanges.push([pageStart, endY]);
+        pageStart = endY;
+      }
+      const pageCount = Math.max(1, pageRanges.length);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+
+      for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+        if (pageIndex > 0) pdf.addPage('a4', 'portrait');
+        const [startY, endY] = pageRanges[pageIndex];
+        const pageCanvas = makePageCanvas(canvas, startY, endY, pageHeightPx);
+        const image = pageCanvas.toDataURL('image/jpeg', 0.96);
+        pdf.addImage(image, 'JPEG', 0, 0, PAGE_WIDTH_MM, PAGE_HEIGHT_MM, undefined, 'FAST');
+        pageCanvas.width = 1;
+        pageCanvas.height = 1;
+      }
+
+      pdf.save(filename);
+      return { pages: pageCount };
+    } finally {
+      stage.remove();
+    }
   }
 
   window.CVFlashPdf = { exportPdf };
