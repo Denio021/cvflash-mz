@@ -275,3 +275,49 @@
   padding-left:0!important;
   padding-right:0!important;
 }
+
+
+/* Ajustes de revisão do PDF: contacto visível no Corporativo e melhor
+   hierarquia tipográfica no Executivo, sem alterar o modelo Clássico. */
+.create-page .preview-paper[data-model="corporate"] .cv-header{
+  min-height:112px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header .cv-identity{
+  flex:1 1 100%!important;
+  width:100%!important;
+  min-width:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.create-page .preview-paper[data-model="corporate"] .preview-contact{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:9px auto 0!important;
+  color:#edf3f6!important;
+  text-align:center!important;
+  font-size:8px!important;
+  line-height:1.6!important;
+  font-weight:500!important;
+  overflow-wrap:anywhere!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section{
+  margin-bottom:19px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section h4{
+  font-size:8.5px!important;
+  margin-bottom:8px!important;
+  padding-bottom:7px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section p{
+  font-size:9px!important;
+  line-height:1.62!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-main{
+  padding-top:2px!important;
+}
