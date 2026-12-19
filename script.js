@@ -6,6 +6,7 @@ let paymentMethod = '';
 // Mantido bloqueado até existir confirmação real no servidor. A integração será tratada na última etapa.
 const paymentVerified = false;
 let adminPdfLabEnabled = false;
+let adminPdfAccessToken = '';
 const FIELD_KEYS = ['name', 'role', 'email', 'phone', 'location', 'summary', 'experience', 'education', 'skills', 'languages', 'certificates'];
 const REQUIRED_CHAT_FIELDS = ['name', 'email', 'phone', 'location', 'role', 'summary', 'education', 'experience', 'skills', 'languages', 'certificates'];
 const REQUIRED_MANUAL_FIELDS = ['name', 'role', 'education', 'skills'];
@@ -359,21 +360,42 @@ async function downloadCleanPDF() {
     alert('O download ainda está bloqueado. Primeiro é necessário confirmar o pagamento de 40 MT no servidor.');
     return;
   }
-  if (!window.CVFlashPdf || typeof window.CVFlashPdf.exportPdf !== 'function') {
-    alert('Não foi possível carregar o novo gerador de PDF. Actualiza a página e tenta novamente.');
-    return;
-  }
-
   updatePreview();
   const source = document.getElementById('previewPaper');
   if (!source) return;
+  const model = source.dataset.model || selectedModel;
   const safeName = (answers.name || 'curriculo').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'curriculo';
   const button = document.getElementById(adminPdfLabEnabled ? 'adminPdfDownloadBtn' : 'downloadPdfBtn');
   if (button) { button.disabled = true; button.textContent = 'A preparar PDF…'; }
-
   try {
-    const result = await window.CVFlashPdf.exportPdf(source, 'CVFLASH-' + safeName + '.pdf');
-    console.info('CVFLASH PDF generated:', result.pages, 'A4 page(s).');
+    if (adminPdfLabEnabled && ['executive', 'corporate'].includes(model)) {
+      if (!adminPdfAccessToken) throw new Error('A sessão administrativa expirou. Volta a entrar no painel.');
+      const response = await fetch('/api/admin/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminPdfAccessToken },
+        body: JSON.stringify({ model, fields: answers })
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || 'O servidor não conseguiu gerar o PDF.');
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'CVFLASH-' + safeName + '.pdf';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      console.info('CVFLASH Chromium PDF downloaded.');
+    } else {
+      if (!window.CVFlashPdf || typeof window.CVFlashPdf.exportPdf !== 'function') {
+        throw new Error('Não foi possível carregar o gerador de PDF. Actualiza a página e tenta novamente.');
+      }
+      const result = await window.CVFlashPdf.exportPdf(source, 'CVFLASH-' + safeName + '.pdf');
+      console.info('CVFLASH PDF generated:', result.pages, 'A4 page(s).');
+    }
   } catch (error) {
     console.error('PDF export failed:', error);
     alert(error && error.message ? error.message : 'Ocorreu um erro ao gerar o PDF. Tenta novamente.');
@@ -395,6 +417,7 @@ async function initializeAdminPdfLab() {
     if (!session) { location.href = '/admin/'; return; }
     const check = await fetch('/api/admin/verify', { headers: { Authorization: 'Bearer ' + session.access_token } });
     if (!check.ok) { await client.auth.signOut(); location.href = '/admin/'; return; }
+    adminPdfAccessToken = session.access_token;
     adminPdfLabEnabled = true;
     const requestedModel = params.get('model');
     if (['classic', 'executive', 'corporate'].includes(requestedModel)) selectModel(requestedModel, false);
