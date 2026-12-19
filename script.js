@@ -368,34 +368,8 @@ async function downloadCleanPDF() {
   const button = document.getElementById(adminPdfLabEnabled ? 'adminPdfDownloadBtn' : 'downloadPdfBtn');
   if (button) { button.disabled = true; button.textContent = 'A preparar PDF…'; }
   try {
-    if (adminPdfLabEnabled && ['executive', 'corporate'].includes(model)) {
-      if (!adminPdfAccessToken) throw new Error('A sessão administrativa expirou. Volta a entrar no painel.');
-      const response = await fetch('/api/admin/pdf', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminPdfAccessToken },
-        body: JSON.stringify({ model, fields: answers, photoData: cvPhotoData })
-      });
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || 'O servidor não conseguiu gerar o PDF.');
-      }
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'CVFLASH-' + safeName + '.pdf';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
-      console.info('CVFLASH Chromium PDF downloaded.');
-    } else {
-      if (!window.CVFlashPdf || typeof window.CVFlashPdf.exportPdf !== 'function') {
-        throw new Error('Não foi possível carregar o gerador de PDF. Actualiza a página e tenta novamente.');
-      }
-      const result = await window.CVFlashPdf.exportPdf(source, 'CVFLASH-' + safeName + '.pdf');
-      console.info('CVFLASH PDF generated:', result.pages, 'A4 page(s).');
-    }
+    const result = await window.CVFlashPdf.exportPdf(source, 'CVFLASH-' + safeName + '.pdf');
+    console.info('CVFLASH PDF generated:', result.pages, 'A4 page(s).');
   } catch (error) {
     console.error('PDF export failed:', error);
     alert(error && error.message ? error.message : 'Ocorreu um erro ao gerar o PDF. Tenta novamente.');
