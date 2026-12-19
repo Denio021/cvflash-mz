@@ -373,7 +373,7 @@ async function downloadCleanPDF() {
       const response = await fetch('/api/admin/pdf', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminPdfAccessToken },
-        body: JSON.stringify({ model, fields: answers })
+        body: JSON.stringify({ model, fields: answers, photoData: cvPhotoData })
       });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
