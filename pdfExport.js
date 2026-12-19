@@ -79,22 +79,32 @@
     }
     if (!source) throw new Error('Não foi encontrada a pré-visualização do currículo.');
 
+    const model = source.dataset.model || 'classic';
+    const usesFixedA4Layout = model === 'executive' || model === 'corporate';
+    // For Executive/Corporate, render at the same CSS width and viewport as the
+    // live preview. Their typography uses fixed px values, so forcing 794px
+    // changes line wrapping and makes the PDF content end much higher.
+    const previewWidth = Math.max(1, Math.round(source.offsetWidth || source.getBoundingClientRect().width || PAGE_WIDTH_PX));
+    const viewportWidth = Math.max(1, Math.round(window.innerWidth || previewWidth));
+    const renderWidth = usesFixedA4Layout ? previewWidth : PAGE_WIDTH_PX;
+    const renderScale = usesFixedA4Layout
+      ? Math.max(2, (PAGE_WIDTH_PX / renderWidth) * 2)
+      : 2;
+
     const stage = document.createElement('div');
     // Preserve the CSS scope used by the live preview for Executive and Corporate.
     stage.classList.add('create-page', 'pdf-export-stage');
     stage.setAttribute('aria-hidden', 'true');
-    stage.style.cssText = 'position:fixed!important;left:-10000px!important;top:0!important;width:794px!important;height:auto!important;overflow:visible!important;z-index:-1!important;pointer-events:none!important;opacity:1!important;background:#fff!important;';
+    stage.style.cssText = `position:fixed!important;left:-10000px!important;top:0!important;width:${renderWidth}px!important;height:auto!important;overflow:visible!important;z-index:-1!important;pointer-events:none!important;opacity:1!important;background:#fff!important;`;
     const sheet = source.cloneNode(true);
     sheet.removeAttribute('id');
     sheet.classList.add('pdf-export', 'cvflash-pdf-sheet');
     sheet.dataset.model = source.dataset.model || 'classic';
-    const model = sheet.dataset.model;
-    const usesFixedA4Layout = model === 'executive' || model === 'corporate';
-    // Classic keeps its proven content-driven export. Executive and Corporate
-    // retain the same fixed A4 canvas used by their live preview, so flex/grid
-    // columns do not collapse upward when the export clone is rendered.
+    // Classic keeps its proven export path. Executive and Corporate keep the
+    // live preview's responsive width and aspect ratio instead of being forced
+    // into a wider 794px layout with different line wrapping.
     sheet.style.cssText += usesFixedA4Layout
-      ? ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:1122px!important;min-height:1122px!important;max-height:1122px!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;'
+      ? `;display:block!important;position:relative!important;width:${renderWidth}px!important;min-width:${renderWidth}px!important;max-width:${renderWidth}px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;`
       : ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:auto!important;min-height:1123px!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;';
     sheet.querySelectorAll('.big-watermark').forEach(node => node.remove());
     sheet.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
@@ -135,15 +145,17 @@
       await waitForAssets(sheet);
       const fullHeight = getFullHeight(sheet);
       const canvas = await window.html2canvas(sheet, {
-        scale: 2,
+        scale: renderScale,
         useCORS: true,
         allowTaint: false,
         backgroundColor: '#ffffff',
         logging: false,
-        width: PAGE_WIDTH_PX,
+        width: renderWidth,
         height: fullHeight,
-        windowWidth: PAGE_WIDTH_PX,
-        windowHeight: Math.max(PAGE_HEIGHT_PX, fullHeight),
+        windowWidth: usesFixedA4Layout ? viewportWidth : PAGE_WIDTH_PX,
+        windowHeight: usesFixedA4Layout
+          ? Math.max(1, Math.round(window.innerHeight || PAGE_HEIGHT_PX))
+          : Math.max(PAGE_HEIGHT_PX, fullHeight),
         scrollX: 0,
         scrollY: 0
       });
