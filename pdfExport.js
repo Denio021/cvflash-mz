@@ -1,12 +1,6 @@
-/* CVFLASH PDF export — render the selected CV as one correctly-sized A4 page. */
+/* CVFLASH PDF export — imprime a própria pré-visualização, sem reconstruir o currículo. */
 (function () {
   'use strict';
-  const PAGE_WIDTH_PX = 794;
-  const PAGE_HEIGHT_PX = 1122;
-
-  function waitFrame() {
-    return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  }
 
   async function waitForAssets(root) {
     if (document.fonts && document.fonts.ready) {
@@ -20,76 +14,82 @@
         img.addEventListener('error', resolve, { once: true });
       });
     }));
-    await waitFrame();
-  }
-
-  function measureContentHeight(content) {
-    const contentRect = content.getBoundingClientRect();
-    let bottom = contentRect.top;
-    content.querySelectorAll('.cv-header,.cv-body,.cv-section,.cv-photo').forEach(node => {
-      const rect = node.getBoundingClientRect();
-      if (rect.height) bottom = Math.max(bottom, rect.bottom);
-    });
-    return Math.max(content.scrollHeight, bottom - contentRect.top, contentRect.height);
   }
 
   async function exportPdf(source, filename) {
-    if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
-      throw new Error('O motor PDF ainda está a carregar. Actualiza a página e tenta novamente.');
-    }
     if (!source) throw new Error('Não foi encontrada a pré-visualização do currículo.');
 
-    const stage = document.createElement('div');
-    stage.setAttribute('aria-hidden', 'true');
-    stage.style.cssText = 'position:fixed!important;left:-10000px!important;top:0!important;width:794px!important;height:1122px!important;overflow:hidden!important;z-index:99999!important;pointer-events:none!important;background:#fff!important;';
-    const sheet = source.cloneNode(true);
-    sheet.removeAttribute('id');
-    sheet.classList.add('pdf-export', 'cvflash-pdf-sheet');
-    sheet.dataset.model = source.dataset.model || 'classic';
-    sheet.style.cssText += ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:1122px!important;min-height:1122px!important;max-height:1122px!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;transform:none!important;';
-    sheet.querySelectorAll('.big-watermark').forEach(node => node.remove());
-    sheet.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-    sheet.querySelectorAll('img').forEach(img => {
-      img.removeAttribute('crossorigin');
-      if (img.getAttribute('src')) img.style.visibility = 'visible';
-    });
-    stage.appendChild(sheet);
-    document.body.appendChild(stage);
+    // A folha impressa é o próprio elemento da pré-visualização.
+    // Não existe clone, canvas, escala adicional nem segundo layout para o PDF.
+    await waitForAssets(source);
 
-    try {
-      await waitForAssets(sheet);
-      const content = sheet.querySelector('.preview-content');
-      if (content) {
-        content.style.transform = 'none';
-        const naturalHeight = measureContentHeight(content);
-        const availableHeight = PAGE_HEIGHT_PX - 64;
-        const fitScale = naturalHeight > availableHeight ? availableHeight / naturalHeight : 1;
-        content.style.transformOrigin = 'top left';
-        content.style.transform = 'scale(' + fitScale.toFixed(4) + ')';
+    const printStyle = document.createElement('style');
+    printStyle.id = 'cvflash-print-style';
+    printStyle.textContent = `
+      @page { size: A4 portrait; margin: 0; }
+      @media print {
+        html, body {
+          width: 210mm !important;
+          min-width: 210mm !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          background: #fff !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        body * { visibility: hidden !important; }
+        #previewPaper, #previewPaper * { visibility: visible !important; }
+        #previewPaper {
+          display: block !important;
+          position: absolute !important;
+          left: 0 !important;
+          top: 0 !important;
+          width: 210mm !important;
+          min-width: 210mm !important;
+          max-width: 210mm !important;
+          height: 297mm !important;
+          min-height: 297mm !important;
+          max-height: 297mm !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          aspect-ratio: auto !important;
+          overflow: hidden !important;
+          box-sizing: border-box !important;
+          transform: none !important;
+          box-shadow: none !important;
+        }
+        #previewPaper .preview-content {
+          width: 100% !important;
+          height: 100% !important;
+          min-height: 100% !important;
+          margin: 0 !important;
+          transform: none !important;
+        }
+        #previewPaper .big-watermark { display: none !important; }
       }
-      await waitFrame();
-      const canvas = await window.html2canvas(sheet, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: false,
-        backgroundColor: '#ffffff',
-        logging: false,
-        width: PAGE_WIDTH_PX,
-        height: PAGE_HEIGHT_PX,
-        windowWidth: PAGE_WIDTH_PX,
-        windowHeight: PAGE_HEIGHT_PX,
-        scrollX: 0,
-        scrollY: 0
-      });
-      const image = canvas.toDataURL('image/jpeg', 0.97);
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-      pdf.addImage(image, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
-      pdf.save(filename);
-      return { pages: 1 };
-    } finally {
-      stage.remove();
+    `;
+    document.head.appendChild(printStyle);
+
+    const previousTitle = document.title;
+    const safeTitle = String(filename || 'CVFLASH-curriculo').replace(/\\.pdf$/i, '');
+    document.title = safeTitle;
+    const cleanup = () => {
+      printStyle.remove();
+      document.title = previousTitle;
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+
+    // Pequeno atraso para o navegador aplicar as regras de impressão antes do diálogo.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    try {
+      window.print();
+    } catch (error) {
+      cleanup();
+      throw error;
     }
+    return { pages: 1, method: 'browser-print' };
   }
+
   window.CVFlashPdf = { exportPdf };
 })();
