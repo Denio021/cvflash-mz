@@ -321,3 +321,61 @@
 .create-page .preview-paper[data-model="executive"] .cv-main{
   padding-top:2px!important;
 }
+
+
+/* CORPORATIVO: bloco de identificação alinhado à esquerda da fotografia.
+   Nome, profissão e contactos partilham a mesma largura e o mesmo eixo central.
+   A fotografia permanece fixa no lado direito do cabeçalho. */
+.create-page .preview-paper[data-model="corporate"] .cv-header{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:14px!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header .cv-identity{
+  flex:1 1 0!important;
+  width:auto!important;
+  max-width:calc(100% - 102px)!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  margin:0!important;
+  padding:0 2px 0 0!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header .preview-name,
+.create-page .preview-paper[data-model="corporate"] .cv-header .preview-role,
+.create-page .preview-paper[data-model="corporate"] .cv-header .preview-contact{
+  width:100%!important;
+  max-width:100%!important;
+  text-align:center!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header .cv-photo{
+  flex:0 0 88px!important;
+  width:88px!important;
+  height:110px!important;
+  margin:0!important;
+  align-self:center!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header .cv-photo[hidden]{
+  display:none!important;
+}
+@media(max-width:650px){
+  .create-page .preview-paper[data-model="corporate"] .cv-header{gap:10px!important}
+  .create-page .preview-paper[data-model="corporate"] .cv-header .cv-identity{
+    max-width:calc(100% - 82px)!important;
+    padding-right:0!important;
+  }
+  .create-page .preview-paper[data-model="corporate"] .cv-header .cv-photo{
+    flex-basis:70px!important;
+    width:70px!important;
+    height:88px!important;
+    min-height:88px!important;
+    max-height:88px!important;
+  }
+}
