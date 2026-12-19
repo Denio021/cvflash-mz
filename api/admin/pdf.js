@@ -63,6 +63,7 @@ module.exports = async function handler(req, res) {
     page.setDefaultNavigationTimeout(30000);
     page.setDefaultTimeout(15000);
     await page.goto(origin + '/criar/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.waitForFunction(() => typeof window.fillFormField === 'function' && typeof window.selectModel === 'function', { timeout: 30000 });
 
     await page.evaluate(({ fields, model, photoData }) => {
       if (typeof window.fillFormField !== 'function' || typeof window.selectModel !== 'function') {
@@ -71,6 +72,10 @@ module.exports = async function handler(req, res) {
       for (const [key, value] of Object.entries(fields)) window.fillFormField(key, value);
       window.selectModel(model, false);
       if (typeof window.syncFormToPreview === 'function') window.syncFormToPreview();
+      if (photoData) {
+        const photo = document.getElementById('pPhoto');
+        if (photo) { photo.src = photoData; photo.hidden = false; }
+      }
 
       const source = document.getElementById('previewPaper');
       if (!source) throw new Error('CV preview not found.');
@@ -94,7 +99,10 @@ module.exports = async function handler(req, res) {
       sheet.style.setProperty('box-sizing', 'border-box', 'important');
     }, { fields, model, photoData });
 
-    await page.evaluate(async () => {\n      if (document.fonts && document.fonts.ready) await document.fonts.ready;\n      await Promise.all(Array.from(document.images).map(img => img.decode().catch(() => undefined)));\n    });
+    await page.evaluate(async () => {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      await Promise.all(Array.from(document.images).map(img => img.decode().catch(() => undefined)));
+    });
     await page.emulateMediaType('print');
     const pdf = await page.pdf({
       format: 'A4',
