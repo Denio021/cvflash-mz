@@ -379,3 +379,13 @@
     max-height:88px!important;
   }
 }
+
+
+/* CORPORATIVO: aproxima o contacto ao nome e à área profissional. */
+.create-page .preview-paper[data-model="corporate"] .cv-header .preview-role{
+  margin-bottom:2px!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header .preview-contact{
+  margin-top:2px!important;
+  line-height:1.35!important;
+}
