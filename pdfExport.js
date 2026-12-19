@@ -94,7 +94,7 @@
     // retain the same fixed A4 canvas used by their live preview, so flex/grid
     // columns do not collapse upward when the export clone is rendered.
     sheet.style.cssText += usesFixedA4Layout
-      ? ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:1123px!important;min-height:1123px!important;max-height:1123px!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;transform:none!important;'
+      ? ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:1123px!important;min-height:1123px!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;'
       : ';display:block!important;position:relative!important;width:794px!important;min-width:794px!important;max-width:794px!important;height:auto!important;min-height:1123px!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;';
     sheet.querySelectorAll('.big-watermark').forEach(node => node.remove());
     sheet.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
@@ -107,8 +107,16 @@
       content.style.transform = 'none';
       content.style.height = usesFixedA4Layout ? '100%' : 'auto';
       content.style.minHeight = usesFixedA4Layout ? '0' : '1123px';
-      content.style.maxHeight = usesFixedA4Layout ? '1123px' : 'none';
-      content.style.overflow = usesFixedA4Layout ? 'hidden' : 'visible';
+      content.style.maxHeight = 'none';
+      content.style.overflow = 'visible';
+    }
+
+    if (usesFixedA4Layout) {
+      // Let genuinely longer CV content extend below the first A4 sheet so the
+      // existing page-splitting logic can paginate it instead of clipping it.
+      sheet.querySelectorAll('.cv-body, .cv-main, .cv-sidebar').forEach(node => {
+        node.style.overflow = 'visible';
+      });
     }
 
     stage.appendChild(sheet);
