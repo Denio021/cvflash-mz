@@ -14,7 +14,10 @@ function cleanFields(input) {
   const result = {};
   for (const [key, limit] of Object.entries(FIELD_LIMITS)) {
     const value = input && typeof input[key] === 'string' ? input[key] : '';
-    const clean = value.replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, '').trim();
+    const clean = Array.from(value).filter(char => {
+      const code = char.charCodeAt(0);
+      return !(code <= 8 || code === 11 || code === 12 || (code >= 14 && code <= 31) || code === 127);
+    }).join('').trim();
     if (clean.length > limit) throw new Error('FIELD_TOO_LONG');
     result[key] = clean;
   }
@@ -42,7 +45,7 @@ module.exports = async function handler(req, res) {
     if (!ALLOWED_MODELS.has(model)) {
       return res.status(400).json({ error: 'Este laboratório aceita apenas Executivo e Corporativo.' });
     }
-    const fields = cleanFields(body.fields || {});\n    const photoData = typeof body.photoData === 'string' ? body.photoData : '';\n    if (photoData && (!/^data:image\\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photoData) || photoData.length > 1500000)) {\n      return res.status(413).json({ error: 'A fotografia é inválida ou demasiado grande. Escolhe outra imagem.' });\n    }
+    const fields = cleanFields(body.fields || {});\n    const photoData = typeof body.photoData === 'string' ? body.photoData : '';\n    if (photoData && (photoData.indexOf('data:image/jpeg;base64,') !== 0 || !/^[A-Za-z0-9+/=]+$/.test(photoData.slice(23)) || photoData.length > 1500000)) {\n      return res.status(413).json({ error: 'A fotografia é inválida ou demasiado grande. Escolhe outra imagem.' });\n    }
     if (!fields.name || !fields.role) {
       return res.status(400).json({ error: 'Preenche pelo menos o nome e a área profissional.' });
     }
@@ -91,7 +94,7 @@ module.exports = async function handler(req, res) {
       sheet.style.setProperty('box-sizing', 'border-box', 'important');
     }, { fields, model, photoData });
 
-    await page.evaluate(() => document.fonts && document.fonts.ready);
+    await page.evaluate(async () => {\n      if (document.fonts && document.fonts.ready) await document.fonts.ready;\n      await Promise.all(Array.from(document.images).map(img => img.decode().catch(() => undefined)));\n    });
     await page.emulateMediaType('print');
     const pdf = await page.pdf({
       format: 'A4',
@@ -120,3 +123,4 @@ module.exports = async function handler(req, res) {
     }
   }
 };
+\nmodule.exports.config = { maxDuration: 60 };\n
