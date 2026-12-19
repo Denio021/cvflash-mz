@@ -321,22 +321,3 @@
 .create-page .preview-paper[data-model="executive"] .cv-main{
   padding-top:2px!important;
 }
-
-
-/* EXPERIMENTAL — Executivo: distribui as secções ao longo da folha A4
-   quando cada coluna tem pelo menos duas secções. Não altera o motor PDF
-   nem os modelos Clássico e Corporativo. */
-.create-page .preview-paper[data-model="executive"] .cv-main:has(> .cv-section ~ .cv-section),
-.create-page .preview-paper[data-model="executive"] .cv-sidebar:has(> .cv-section ~ .cv-section){
-  display:flex!important;
-  flex-direction:column!important;
-  justify-content:space-between!important;
-  align-items:stretch!important;
-  gap:14px!important;
-  overflow:visible!important;
-}
-.create-page .preview-paper[data-model="executive"] .cv-main:has(> .cv-section ~ .cv-section) > .cv-section,
-.create-page .preview-paper[data-model="executive"] .cv-sidebar:has(> .cv-section ~ .cv-section) > .cv-section{
-  flex:0 0 auto!important;
-  margin-bottom:0!important;
-}
