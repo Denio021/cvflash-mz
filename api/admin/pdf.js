@@ -77,7 +77,7 @@ module.exports = async function handler(req, res) {
     chromium.setGraphicsMode = false;
     stage = 'iniciar-chromium';
     browser = await puppeteer.launch({
-      args: await puppeteer.defaultArgs({ args: chromium.args, headless: 'shell' }),
+      args: chromium.args,
       defaultViewport: { width: 794, height: 1123, deviceScaleFactor: 1 },
       executablePath: await chromium.executablePath(),
       headless: 'shell'
