@@ -8,7 +8,7 @@ const FIELD_LIMITS = {
   summary: 2500, experience: 4000, education: 3000, skills: 2500,
   languages: 1200, certificates: 1800
 };
-const ALLOWED_ORIGINS = new Set(['https://cvflash-mz.vercel.app']);
+function isAllowedOrigin(value) {\n  try {\n    const url = new URL(value);\n    return url.protocol === 'https:' && url.hostname.startsWith('cvflash-mz') && url.hostname.endsWith('.vercel.app');\n  } catch (_) { return false; }\n}
 
 function cleanFields(input) {
   const result = {};
@@ -42,7 +42,7 @@ module.exports = async function handler(req, res) {
     if (!ALLOWED_MODELS.has(model)) {
       return res.status(400).json({ error: 'Este laboratório aceita apenas Executivo e Corporativo.' });
     }
-    const fields = cleanFields(body.fields || {});
+    const fields = cleanFields(body.fields || {});\n    const photoData = typeof body.photoData === 'string' ? body.photoData : '';\n    if (photoData && (!/^data:image\\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photoData) || photoData.length > 1500000)) {\n      return res.status(413).json({ error: 'A fotografia é inválida ou demasiado grande. Escolhe outra imagem.' });\n    }
     if (!fields.name || !fields.role) {
       return res.status(400).json({ error: 'Preenche pelo menos o nome e a área profissional.' });
     }
@@ -59,9 +59,9 @@ module.exports = async function handler(req, res) {
     const page = await browser.newPage();
     page.setDefaultNavigationTimeout(30000);
     page.setDefaultTimeout(15000);
-    await page.goto(origin + '/criar/', { waitUntil: 'networkidle2', timeout: 30000 });
+    await page.goto(origin + '/criar/', { waitUntil: 'domcontentloaded', timeout: 30000 });
 
-    await page.evaluate(({ fields, model }) => {
+    await page.evaluate(({ fields, model, photoData }) => {
       if (typeof window.fillFormField !== 'function' || typeof window.selectModel !== 'function') {
         throw new Error('CV preview scripts did not initialize.');
       }
@@ -89,7 +89,7 @@ module.exports = async function handler(req, res) {
       sheet.style.setProperty('aspect-ratio', 'auto', 'important');
       sheet.style.setProperty('overflow', 'visible', 'important');
       sheet.style.setProperty('box-sizing', 'border-box', 'important');
-    }, { fields, model });
+    }, { fields, model, photoData });
 
     await page.evaluate(() => document.fonts && document.fonts.ready);
     await page.emulateMediaType('print');
