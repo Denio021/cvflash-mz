@@ -1,4 +1,6 @@
-/* CVFLASH legacy PDF generator restored: html2pdf.js + html2canvas + jsPDF bundle. */
+/* CVFLASH PDF: captura o próprio elemento visível da pré-visualização.
+   O HTML/CSS da prévia é a única fonte de verdade; o exportador não cria
+   uma segunda versão do currículo nem aplica dimensões/estilos alternativos. */
 (function () {
   'use strict';
 
@@ -22,84 +24,48 @@
   }
 
   async function exportPdf(source, filename) {
-    if (typeof window.html2pdf !== 'function') {
-      throw new Error('O gerador PDF não carregou. Actualiza a página e tenta novamente.');
+    if (typeof window.html2canvas !== 'function' || !window.jspdf || !window.jspdf.jsPDF) {
+      throw new Error('O motor PDF ainda está a carregar. Actualiza a página e tenta novamente.');
     }
     if (!source) throw new Error('Não foi encontrada a pré-visualização do currículo.');
 
-    const model = source.dataset.model || 'classic';
-    const clone = source.cloneNode(true);
-    clone.removeAttribute('id');
-    clone.classList.add('pdf-export');
-    clone.dataset.model = model;
-    clone.querySelectorAll('.big-watermark,[data-preview-only]').forEach(node => node.remove());
-    clone.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-    clone.querySelectorAll('img').forEach(img => {
-      img.removeAttribute('crossorigin');
-      if (img.getAttribute('src')) img.style.visibility = 'visible';
-    });
+    await waitForAssets(source);
+    const rect = source.getBoundingClientRect();
+    if (!rect.width || !rect.height) throw new Error('A pré-visualização não está pronta para exportação.');
 
-    const host = document.createElement('div');
-    host.setAttribute('aria-hidden', 'true');
-    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:auto;overflow:visible;background:#fff;pointer-events:none;z-index:-1;';
-    clone.style.width = '794px';
-    clone.style.minWidth = '794px';
-    clone.style.maxWidth = '794px';
-    clone.style.height = '1122px';
-    clone.style.minHeight = '1122px';
-    clone.style.maxHeight = '1122px';
-    clone.style.overflow = 'hidden';
-    clone.style.margin = '0';
-    clone.style.boxSizing = 'border-box';
-
-    const content = clone.querySelector('.preview-content');
-    if (content) {
-      content.style.transform = 'none';
-      content.style.width = '100%';
-      content.style.minHeight = '0';
-      content.style.maxHeight = 'none';
-      content.style.overflow = 'visible';
-    }
-
-    host.appendChild(clone);
-    document.body.appendChild(host);
+    // Hide only the preview watermark; keep the original DOM, dimensions,
+    // computed responsive CSS, typography, columns and spacing untouched.
+    const watermark = source.querySelector('.big-watermark');
+    const previousVisibility = watermark ? watermark.style.visibility : '';
+    if (watermark) watermark.style.visibility = 'hidden';
 
     try {
-      await waitForAssets(clone);
-      if (content) {
-        const availableHeight = model === 'corporate' ? 1025 : 1035;
-        const naturalHeight = Math.max(content.scrollHeight, content.getBoundingClientRect().height);
-        const scale = Math.min(1, availableHeight / Math.max(1, naturalHeight));
-        content.style.transformOrigin = 'top left';
-        content.style.transform = 'scale(' + scale.toFixed(4) + ')';
-        content.style.width = (100 / scale).toFixed(3) + '%';
-        await nextPaint();
-      }
+      await nextPaint();
+      const canvas = await window.html2canvas(source, {
+        scale: 3,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: '#ffffff',
+        logging: false,
+        width: Math.ceil(rect.width),
+        height: Math.ceil(rect.height),
+        windowWidth: document.documentElement.clientWidth,
+        windowHeight: document.documentElement.clientHeight,
+        scrollX: window.scrollX,
+        scrollY: window.scrollY
+      });
 
-      await window.html2pdf().set({
-        margin: 0,
-        filename,
-        image: { type: 'jpeg', quality: 0.96 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          allowTaint: false,
-          backgroundColor: '#ffffff',
-          logging: false,
-          width: 794,
-          height: 1122,
-          windowWidth: 794,
-          windowHeight: 1122,
-          scrollX: 0,
-          scrollY: 0
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
-        pagebreak: { mode: [] }
-      }).from(clone).save();
-
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+      // The preview paper itself is A4-ratio. Fit that exact rendered image
+      // onto the physical A4 page without reflowing or rebuilding its content.
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+      pdf.save(filename);
+      canvas.width = 1;
+      canvas.height = 1;
       return { pages: 1 };
     } finally {
-      host.remove();
+      if (watermark) watermark.style.visibility = previousVisibility;
     }
   }
 
