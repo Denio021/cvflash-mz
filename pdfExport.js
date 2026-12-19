@@ -33,11 +33,11 @@
     const rect = source.getBoundingClientRect();
     if (!rect.width || !rect.height) throw new Error('A pré-visualização não está pronta para exportação.');
 
-    // Remove only the smaller pseudo-element watermark from the exported image.
-    // Keep the large visible watermark and every CV layout/style unchanged.
-    const smallWatermarkStyle = document.createElement('style');
-    smallWatermarkStyle.textContent = '#previewPaper::after{display:none!important;content:none!important}';
-    document.head.appendChild(smallWatermarkStyle);
+    // Hide both preview-only watermarks only while capturing the PDF.
+    // The live preview keeps its protection; the downloaded PDF has no watermark.
+    const watermarkStyle = document.createElement('style');
+    watermarkStyle.textContent = '#previewPaper::after{display:none!important;content:none!important} #previewPaper .big-watermark{display:none!important;visibility:hidden!important}';
+    document.head.appendChild(watermarkStyle);
 
     try {
       await nextPaint();
@@ -65,7 +65,7 @@
       canvas.height = 1;
       return { pages: 1 };
     } finally {
-      smallWatermarkStyle.remove();
+      watermarkStyle.remove();
     }
   }
 
