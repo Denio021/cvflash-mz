@@ -33,11 +33,11 @@
     const rect = source.getBoundingClientRect();
     if (!rect.width || !rect.height) throw new Error('A pré-visualização não está pronta para exportação.');
 
-    // Hide only the preview watermark; keep the original DOM, dimensions,
-    // computed responsive CSS, typography, columns and spacing untouched.
-    const watermark = source.querySelector('.big-watermark');
-    const previousVisibility = watermark ? watermark.style.visibility : '';
-    if (watermark) watermark.style.visibility = 'hidden';
+    // Remove only the smaller pseudo-element watermark from the exported image.
+    // Keep the large visible watermark and every CV layout/style unchanged.
+    const smallWatermarkStyle = document.createElement('style');
+    smallWatermarkStyle.textContent = '#previewPaper::after{display:none!important;content:none!important}';
+    document.head.appendChild(smallWatermarkStyle);
 
     try {
       await nextPaint();
@@ -65,7 +65,7 @@
       canvas.height = 1;
       return { pages: 1 };
     } finally {
-      if (watermark) watermark.style.visibility = previousVisibility;
+      smallWatermarkStyle.remove();
     }
   }
 
