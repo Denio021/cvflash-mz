@@ -1025,3 +1025,16 @@
   font-size:clamp(7.2px,.88vw,9.2px)!important;
   margin-top:14px!important;
 }
+
+/* Executivo: compactar um pouco mais a coluna lateral (formação,
+   habilidades, idiomas e cursos/certificados), sem afetar a coluna principal. */
+.create-page .preview-paper[data-model="executive"] .cv-sidebar .cv-section p{
+  font-size:clamp(6px,.74vw,8px)!important;
+  line-height:1.36!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar .cv-section h4{
+  font-size:clamp(6.2px,.72vw,7.8px)!important;
+  line-height:1.25!important;
+  margin-top:9px!important;
+  margin-bottom:4px!important;
+}
