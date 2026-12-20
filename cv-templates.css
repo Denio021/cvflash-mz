@@ -527,3 +527,14 @@
     transform:translateX(-12px)!important;
   }
 }
+
+
+/* Pré-visualização: tipografia da coluna lateral do Executivo igual à do
+   Corporativo (idiomas, cursos, certificados e restantes secções). */
+.create-page .preview-paper[data-model="executive"] .cv-sidebar .cv-section h4{
+  font-size:clamp(7px,.9vw,9.5px)!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar .cv-section p{
+  font-size:clamp(7px,.91vw,9.8px)!important;
+  line-height:1.5!important;
+}
