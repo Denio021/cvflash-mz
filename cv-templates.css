@@ -538,3 +538,14 @@
   font-size:clamp(7px,.91vw,9.8px)!important;
   line-height:1.5!important;
 }
+
+
+/* Pré-visualização: tipografia do conteúdo principal do Executivo
+   (Perfil Profissional e Experiência) alinhada ao Corporativo. */
+.create-page .preview-paper[data-model="executive"] .cv-main .cv-section h4{
+  font-size:8px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-main .cv-section p{
+  font-size:8px!important;
+  line-height:1.52!important;
+}
