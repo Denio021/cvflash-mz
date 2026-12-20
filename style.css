@@ -1001,3 +1001,11 @@
 .create-page .preview-paper[data-model="executive"] .cv-section p{
   overflow:visible!important;
 }
+
+/* A altura deve acompanhar o conteúdo; não manter proporção fixa na prévia longa. */
+.create-page .preview-paper[data-model="executive"]{
+  aspect-ratio:auto!important;
+  min-height:560px!important;
+  height:auto!important;
+  max-height:none!important;
+}
