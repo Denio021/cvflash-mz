@@ -970,3 +970,34 @@
     grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:5%;
   }
 }
+
+
+/* Executivo: deixar a pré-visualização crescer quando o conteúdo ultrapassar uma página,
+   para que cursos/certificados e texto longo não fiquem escondidos. */
+.create-page .preview-paper[data-model="executive"]{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:210/297!important;
+  overflow:visible!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-content{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-body{
+  min-height:0!important;
+  height:auto!important;
+  align-items:stretch!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar{
+  min-height:0!important;
+  height:auto!important;
+  overflow:visible!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section,
+.create-page .preview-paper[data-model="executive"] .cv-section p{
+  overflow:visible!important;
+}
