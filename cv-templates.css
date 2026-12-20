@@ -549,3 +549,29 @@
   font-size:8px!important;
   line-height:1.52!important;
 }
+
+
+/* CORREÇÃO DE EXPORTAÇÃO — topo contínuo do modelo Corporativo.
+   O pseudo-elemento força o fundo azul a cobrir toda a área do cabeçalho
+   também no renderizador de PDF, sem alterar a disposição dos elementos. */
+.create-page .preview-paper[data-model="corporate"] .cv-header{
+  position:relative!important;
+  isolation:isolate!important;
+  background-color:#203d56!important;
+  background-image:linear-gradient(0deg,#203d56,#203d56)!important;
+  -webkit-print-color-adjust:exact!important;
+  print-color-adjust:exact!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header::before{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  background:#203d56!important;
+  z-index:0!important;
+  pointer-events:none!important;
+}
+.create-page .preview-paper[data-model="corporate"] .cv-header > *{
+  position:relative!important;
+  z-index:1!important;
+}
