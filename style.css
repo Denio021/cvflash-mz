@@ -1009,3 +1009,19 @@
   height:auto!important;
   max-height:none!important;
 }
+
+/* Executivo: reduzir ligeiramente a tipografia do conteúdo para acomodar
+   descrições, habilidades, formação e certificados sem perder legibilidade. */
+.create-page .preview-paper[data-model="executive"] .cv-section p{
+  font-size:clamp(6.5px,.82vw,8.8px)!important;
+  line-height:1.42!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section h4{
+  font-size:clamp(6.8px,.80vw,8.4px)!important;
+  margin-top:10px!important;
+  margin-bottom:5px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-main .cv-section h4{
+  font-size:clamp(7.2px,.88vw,9.2px)!important;
+  margin-top:14px!important;
+}
