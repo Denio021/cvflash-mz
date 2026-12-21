@@ -42,7 +42,15 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({ received: true });
   } catch (error) {
-    console.error('CVFLASH Kivora webhook error:', error.message);
+    const details = error && error.details && typeof error.details === 'object'
+      ? error.details
+      : {};
+    console.error('CVFLASH Kivora webhook error:', {
+      message: String(error && error.message || 'Unknown error').slice(0, 300),
+      status: Number.isInteger(error && error.status) ? error.status : null,
+      supabaseCode: typeof details.code === 'string' ? details.code.slice(0, 80) : null,
+      supabaseMessage: typeof details.message === 'string' ? details.message.slice(0, 300) : null
+    });
     return res.status(500).json({ error: 'Webhook processing failed' });
   }
 };
