@@ -3,8 +3,10 @@
 let selectedModel = 'classic';
 let currentLanguage = 'pt';
 let paymentMethod = '';
-// Mantido bloqueado até existir confirmação real no servidor. A integração será tratada na última etapa.
-const paymentVerified = false;
+// O download só é libertado depois de o servidor confirmar o pagamento na Kivora.
+let paymentVerified = false;
+let activePayment = null;
+let paymentPollTimer = null;
 let adminPdfLabEnabled = false;
 let adminPdfAccessToken = '';
 const FIELD_KEYS = ['name', 'role', 'email', 'phone', 'location', 'summary', 'experience', 'education', 'skills', 'languages', 'certificates'];
@@ -350,10 +352,117 @@ function handlePhotoUpload(event) {
 }
 
 // O bloco de pagamento é mantido como demonstração até à última fase do projecto.
-function openPayment() { updatePreview(); document.getElementById('paymentModal').classList.add('show'); document.getElementById('paymentModal').setAttribute('aria-hidden', 'false'); }
-function closePayment() { document.getElementById('paymentModal').classList.remove('show'); document.getElementById('paymentModal').setAttribute('aria-hidden', 'true'); }
-function selectPayment(method, element) { paymentMethod = method; document.querySelectorAll('.payment-option').forEach(option => option.classList.remove('chosen')); element.classList.add('chosen'); document.getElementById('payBtn').disabled = false; document.getElementById('payBtn').textContent = 'Continuar com ' + method; }
-function requestPayment() { const phone = document.getElementById('paymentPhone').value.trim(); if (!phone) { alert('Introduz o número usado no pagamento.'); return; } alert('Demonstração: a integração de ' + paymentMethod + ' ainda não está configurada. Não foi iniciado nem confirmado qualquer pagamento. O PDF continuará bloqueado até existir confirmação real.'); }
+function openPayment() {
+  updatePreview();
+  const modal = document.getElementById('paymentModal');
+  modal.classList.add('show');
+  modal.setAttribute('aria-hidden', 'false');
+  const download = document.getElementById('downloadPdfBtn');
+  if (download) download.hidden = !paymentVerified;
+}
+function closePayment() {
+  const modal = document.getElementById('paymentModal');
+  modal.classList.remove('show');
+  modal.setAttribute('aria-hidden', 'true');
+}
+function selectPayment(method, element) {
+  paymentMethod = method;
+  document.querySelectorAll('.payment-option').forEach(option => option.classList.remove('chosen'));
+  element.classList.add('chosen');
+  const button = document.getElementById('payBtn');
+  button.disabled = false;
+  button.textContent = 'Continuar com ' + method;
+}
+function setPaymentMessage(message) {
+  const notice = document.querySelector('.payment-notice');
+  if (notice) notice.textContent = message;
+}
+async function requestPayment() {
+  const phone = document.getElementById('paymentPhone').value.trim();
+  const button = document.getElementById('payBtn');
+  if (!paymentMethod) { alert('Selecciona M-Pesa ou e-Mola.'); return; }
+  if (!phone) { alert('Introduz o número usado no pagamento.'); return; }
+  if (activePayment) { setPaymentMessage('Já existe um pedido de pagamento em verificação. Autoriza-o no telemóvel.'); return; }
+
+  button.disabled = true;
+  button.textContent = 'A iniciar pagamento…';
+  setPaymentMessage('A contactar a Kivora. Aguarda o pedido no teu telemóvel e autoriza 40 MT.');
+  try {
+    const response = await fetch('/api/create-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Não foi possível iniciar o pagamento.');
+    activePayment = { reference: data.reference, token: data.token };
+    if (data.status === 'paid') {
+      confirmPaymentSuccess();
+      return;
+    }
+    button.textContent = 'A aguardar autorização…';
+    setPaymentMessage('Pedido enviado. Confirma a operação de 40 MT no telemóvel. Esta página verificará automaticamente a confirmação.');
+    startPaymentPolling();
+  } catch (error) {
+    console.error('CVFLASH payment request failed:', error);
+    setPaymentMessage(error.message || 'Não foi possível iniciar o pagamento. Verifica o número e tenta novamente.');
+    button.disabled = false;
+    button.textContent = 'Tentar novamente';
+    activePayment = null;
+  }
+}
+function startPaymentPolling() {
+  if (paymentPollTimer) clearInterval(paymentPollTimer);
+  let attempts = 0;
+  paymentPollTimer = setInterval(async () => {
+    attempts += 1;
+    try {
+      const query = new URLSearchParams({ reference: activePayment.reference, token: activePayment.token });
+      const response = await fetch('/api/payment-status?' + query.toString(), { cache: 'no-store' });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Falha ao verificar o pagamento.');
+      if (data.status === 'paid') {
+        clearInterval(paymentPollTimer);
+        paymentPollTimer = null;
+        confirmPaymentSuccess();
+      } else if (data.status === 'failed') {
+        clearInterval(paymentPollTimer);
+        paymentPollTimer = null;
+        activePayment = null;
+        const button = document.getElementById('payBtn');
+        button.disabled = false;
+        button.textContent = 'Tentar novamente';
+        setPaymentMessage('O pagamento não foi concluído. Confirma o saldo e tenta novamente.');
+      } else if (attempts >= 45) {
+        clearInterval(paymentPollTimer);
+        paymentPollTimer = null;
+        const button = document.getElementById('payBtn');
+        button.disabled = false;
+        button.textContent = 'Verificar novamente';
+        setPaymentMessage('Ainda não recebemos confirmação. Se já autorizaste, aguarda um pouco e tenta verificar novamente. Não faças outro pagamento enquanto este pedido estiver pendente.');
+      }
+    } catch (error) {
+      console.error('CVFLASH payment polling error:', error);
+      if (attempts >= 45) {
+        clearInterval(paymentPollTimer);
+        paymentPollTimer = null;
+        const button = document.getElementById('payBtn');
+        button.disabled = false;
+        button.textContent = 'Verificar novamente';
+        setPaymentMessage('Não foi possível confirmar o estado agora. Não repitas o pagamento; tenta verificar novamente.');
+      }
+    }
+  }, 4000);
+}
+function confirmPaymentSuccess() {
+  paymentVerified = true;
+  activePayment = null;
+  const button = document.getElementById('payBtn');
+  const download = document.getElementById('downloadPdfBtn');
+  if (button) { button.disabled = true; button.textContent = 'Pagamento confirmado ✓'; }
+  if (download) download.hidden = false;
+  setPaymentMessage('Pagamento de 40 MT confirmado pela Kivora. Já podes descarregar o teu PDF.');
+}
 
 async function downloadCleanPDF() {
   if (!paymentVerified && !adminPdfLabEnabled) {
