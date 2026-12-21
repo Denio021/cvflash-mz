@@ -377,25 +377,67 @@ function setPaymentMessage(message) {
   const notice = document.querySelector('.payment-notice');
   if (notice) notice.textContent = message;
 }
+function saveActivePayment() {
+  try {
+    if (activePayment) sessionStorage.setItem('cvflash_active_payment', JSON.stringify(activePayment));
+    else sessionStorage.removeItem('cvflash_active_payment');
+  } catch (error) {
+    console.warn('Could not persist CVFLASH payment session:', error);
+  }
+}
+function restoreActivePayment() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('cvflash_active_payment') || 'null');
+    if (saved && /^CVF-[0-9a-f-]{36}$/i.test(saved.reference || '') && /^[0-9a-f]{64}$/i.test(saved.token || '') && typeof saved.phone === 'string') {
+      activePayment = saved;
+      const button = document.getElementById('payBtn');
+      if (button) {
+        button.disabled = false;
+        button.textContent = saved.created ? 'Verificar novamente' : 'Retomar pagamento';
+      }
+      setPaymentMessage('Existe um pedido de pagamento em aberto. Não inicies outro pagamento; podes retomar a verificação deste pedido.');
+    }
+  } catch (error) {
+    console.warn('Could not restore CVFLASH payment session:', error);
+  }
+}
 async function requestPayment() {
   const phone = document.getElementById('paymentPhone').value.trim();
   const button = document.getElementById('payBtn');
+  if (activePayment && activePayment.created) {
+    startPaymentPolling();
+    button.disabled = true;
+    button.textContent = 'A verificar pagamento…';
+    setPaymentMessage('A verificar o mesmo pedido. Não será criada uma nova cobrança.');
+    return;
+  }
   if (!paymentMethod) { alert('Selecciona M-Pesa ou e-Mola.'); return; }
-  if (!phone) { alert('Introduz o número usado no pagamento.'); return; }
-  if (activePayment) { setPaymentMessage('Já existe um pedido de pagamento em verificação. Autoriza-o no telemóvel.'); return; }
+  if (!phone && !activePayment) { alert('Introduz o número usado no pagamento.'); return; }
+
+  if (!activePayment) {
+    activePayment = {
+      reference: 'CVF-' + crypto.randomUUID(),
+      token: Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join(''),
+      phone,
+      method: paymentMethod,
+      created: false
+    };
+    saveActivePayment();
+  }
 
   button.disabled = true;
   button.textContent = 'A iniciar pagamento…';
-  setPaymentMessage('A contactar a Kivora. Aguarda o pedido no teu telemóvel e autoriza 40 MT.');
+  setPaymentMessage('A contactar a Kivora. O mesmo pedido será reutilizado se for necessário tentar novamente.');
   try {
     const response = await fetch('/api/create-payment', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone })
+      body: JSON.stringify({ phone: activePayment.phone, reference: activePayment.reference, token: activePayment.token })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Não foi possível iniciar o pagamento.');
-    activePayment = { reference: data.reference, token: data.token };
+    activePayment.created = true;
+    saveActivePayment();
     if (data.status === 'paid') {
       confirmPaymentSuccess();
       return;
@@ -405,16 +447,22 @@ async function requestPayment() {
     startPaymentPolling();
   } catch (error) {
     console.error('CVFLASH payment request failed:', error);
-    setPaymentMessage(error.message || 'Não foi possível iniciar o pagamento. Verifica o número e tenta novamente.');
+    setPaymentMessage(error.message || 'Não foi possível iniciar o pagamento. Não repitas a cobrança; tenta retomar este pedido.');
     button.disabled = false;
-    button.textContent = 'Tentar novamente';
-    activePayment = null;
+    button.textContent = 'Retomar pagamento';
+    saveActivePayment();
   }
 }
 function startPaymentPolling() {
+  if (!activePayment || !activePayment.created) return;
   if (paymentPollTimer) clearInterval(paymentPollTimer);
   let attempts = 0;
   paymentPollTimer = setInterval(async () => {
+    if (!activePayment) {
+      clearInterval(paymentPollTimer);
+      paymentPollTimer = null;
+      return;
+    }
     attempts += 1;
     try {
       const query = new URLSearchParams({ reference: activePayment.reference, token: activePayment.token });
@@ -429,17 +477,18 @@ function startPaymentPolling() {
         clearInterval(paymentPollTimer);
         paymentPollTimer = null;
         activePayment = null;
+        saveActivePayment();
         const button = document.getElementById('payBtn');
         button.disabled = false;
         button.textContent = 'Tentar novamente';
-        setPaymentMessage('O pagamento não foi concluído. Confirma o saldo e tenta novamente.');
+        setPaymentMessage('O pagamento não foi concluído. Confirma o saldo e inicia um novo pedido.');
       } else if (attempts >= 45) {
         clearInterval(paymentPollTimer);
         paymentPollTimer = null;
         const button = document.getElementById('payBtn');
         button.disabled = false;
         button.textContent = 'Verificar novamente';
-        setPaymentMessage('Ainda não recebemos confirmação. Se já autorizaste, aguarda um pouco e tenta verificar novamente. Não faças outro pagamento enquanto este pedido estiver pendente.');
+        setPaymentMessage('Ainda não recebemos confirmação. Podes verificar novamente o mesmo pedido. Não faças outro pagamento enquanto estiver pendente.');
       }
     } catch (error) {
       console.error('CVFLASH payment polling error:', error);
@@ -449,7 +498,7 @@ function startPaymentPolling() {
         const button = document.getElementById('payBtn');
         button.disabled = false;
         button.textContent = 'Verificar novamente';
-        setPaymentMessage('Não foi possível confirmar o estado agora. Não repitas o pagamento; tenta verificar novamente.');
+        setPaymentMessage('Não foi possível confirmar o estado agora. Tenta verificar novamente o mesmo pedido, sem repetir a cobrança.');
       }
     }
   }, 4000);
@@ -457,6 +506,7 @@ function startPaymentPolling() {
 function confirmPaymentSuccess() {
   paymentVerified = true;
   activePayment = null;
+  saveActivePayment();
   const button = document.getElementById('payBtn');
   const download = document.getElementById('downloadPdfBtn');
   if (button) { button.disabled = true; button.textContent = 'Pagamento confirmado ✓'; }
@@ -562,6 +612,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   initializePhotoInputs();
+  restoreActivePayment();
   initializeAdminPdfLab();
   const modal = document.getElementById('paymentModal');
   if (modal) modal.addEventListener('click', event => { if (event.target.id === 'paymentModal') closePayment(); });
