@@ -683,3 +683,21 @@
     max-height:88px!important;
   }
 }
+
+
+/* TEXTO JUSTIFICADO — apenas nos modelos Executivo e Corporativo.
+   Mantém títulos e cabeçalhos sem alteração. */
+.create-page .preview-paper[data-model="executive"] .cv-section p,
+.create-page .preview-paper[data-model="corporate"] .cv-section p{
+  text-align:justify!important;
+  text-justify:inter-word!important;
+  hyphens:auto!important;
+}
+
+
+/* ESPAÇAMENTO ENTRE PALAVRAS — ajuste subtil nos textos justificados
+   dos modelos Executivo e Corporativo, sem afectar títulos ou o Clássico. */
+.create-page .preview-paper[data-model="executive"] .cv-section p,
+.create-page .preview-paper[data-model="corporate"] .cv-section p{
+  word-spacing:0.3px!important;
+}
