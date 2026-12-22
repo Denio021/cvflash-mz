@@ -6,6 +6,7 @@ let paymentMethod = '';
 // O download só é libertado depois de o servidor confirmar o pagamento na Kivora.
 let paymentVerified = false;
 let activePayment = null;
+let activePaidAccess = null;
 let paymentPollTimer = null;
 let adminPdfLabEnabled = false;
 let adminPdfAccessToken = '';
@@ -74,6 +75,7 @@ function applyTranslations() {
 function selectModel(model, scroll = true) {
   if (!['classic', 'executive', 'corporate'].includes(model)) return;
   selectedModel = model;
+  if (!adminPdfLabEnabled) { paymentVerified = false; activePaidAccess = null; }
   document.querySelectorAll('.model-card,.create-model-option').forEach(card => {
     const active = card.dataset.model === model;
     card.classList.toggle('selected', active);
@@ -358,7 +360,28 @@ function openPayment() {
   modal.classList.add('show');
   modal.setAttribute('aria-hidden', 'false');
   const download = document.getElementById('downloadPdfBtn');
-  if (download) download.hidden = !paymentVerified;
+  if (download) download.hidden = true;
+  const payButton = document.getElementById('payBtn');
+  if (payButton) payButton.hidden = false;
+  verifyStoredModelAccess(selectedModel).then(valid => {
+    if (!modal.classList.contains('show')) return;
+    if (valid === true) {
+      if (download) download.hidden = false;
+      if (payButton) payButton.hidden = true;
+      setPaymentMessage('Este modelo já foi pago e continua disponível para descarregar dentro do prazo de 3 dias.');
+    } else if (valid === null) {
+      if (download) download.hidden = true;
+      if (payButton) payButton.hidden = true;
+      setPaymentMessage('Não foi possível validar o acesso neste momento. Tenta novamente mais tarde e não efectues outro pagamento enquanto a validação estiver indisponível.');
+    } else {
+      if (download) download.hidden = true;
+      if (payButton) payButton.hidden = false;
+      if (payButton) {
+        payButton.disabled = !paymentMethod;
+        payButton.textContent = paymentMethod ? 'Continuar com ' + paymentMethod : 'Selecciona um método';
+      }
+    }
+  });
 }
 function closePayment() {
   const modal = document.getElementById('paymentModal');
@@ -379,17 +402,18 @@ function setPaymentMessage(message) {
 }
 function saveActivePayment() {
   try {
-    if (activePayment) sessionStorage.setItem('cvflash_active_payment', JSON.stringify(activePayment));
-    else sessionStorage.removeItem('cvflash_active_payment');
+    if (activePayment) localStorage.setItem('cvflash_active_payment', JSON.stringify(activePayment));
+    else localStorage.removeItem('cvflash_active_payment');
   } catch (error) {
     console.warn('Could not persist CVFLASH payment session:', error);
   }
 }
 function restoreActivePayment() {
   try {
-    const saved = JSON.parse(sessionStorage.getItem('cvflash_active_payment') || 'null');
-    if (saved && /^CVF-[0-9a-f-]{36}$/i.test(saved.reference || '') && /^[0-9a-f]{64}$/i.test(saved.token || '') && typeof saved.phone === 'string') {
+    const saved = JSON.parse(localStorage.getItem('cvflash_active_payment') || 'null');
+    if (saved && /^CVF-[0-9a-f-]{36}$/i.test(saved.reference || '') && /^[0-9a-f]{64}$/i.test(saved.token || '') && typeof saved.phone === 'string' && ['classic','executive','corporate'].includes(saved.model)) {
       activePayment = saved;
+      if (selectedModel !== saved.model) selectModel(saved.model, false);
       const button = document.getElementById('payBtn');
       if (button) {
         button.disabled = false;
@@ -420,6 +444,7 @@ async function requestPayment() {
       token: Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join(''),
       phone,
       method: paymentMethod,
+      model: selectedModel,
       created: false
     };
     saveActivePayment();
@@ -503,37 +528,137 @@ function startPaymentPolling() {
     }
   }, 4000);
 }
-function confirmPaymentSuccess() {
-  paymentVerified = true;
-  activePayment = null;
-  saveActivePayment();
+function accessStorageKey(model) { return 'cvflash_paid_access_' + model; }
+function getSavedAccess(model) {
+  try { return JSON.parse(localStorage.getItem(accessStorageKey(model)) || 'null'); }
+  catch (_) { return null; }
+}
+function savePaidAccess(access) {
+  try { localStorage.setItem(accessStorageKey(access.model), JSON.stringify(access)); }
+  catch (error) { console.warn('Could not save CVFLASH access:', error); }
+}
+async function verifyStoredModelAccess(model) {
+  const access = getSavedAccess(model);
+  if (!access || access.model !== model || !access.expiresAt) return false;
+  const valid = Date.now() < new Date(access.expiresAt).getTime();
+  paymentVerified = valid;
+  activePaidAccess = valid ? access : null;
+  if (!valid) {
+    try {
+      const db = await openPdfDatabase();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('pdfs', 'readwrite');
+        tx.objectStore('pdfs').delete(access.reference);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+      localStorage.removeItem(accessStorageKey(model));
+    } catch (error) { console.warn('Could not clear expired local CV:', error); }
+  }
+  return valid;
+}
+function openPdfDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('cvflash-pdf-access', 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains('pdfs')) db.createObjectStore('pdfs', { keyPath: 'reference' });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Não foi possível abrir o armazenamento local.'));
+  });
+}
+async function storePaidPdf(reference, model, blob, filename, expiresAt) {
+  const db = await openPdfDatabase();
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('pdfs', 'readwrite');
+      tx.objectStore('pdfs').put({ reference, model, blob, filename, expiresAt });
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally { db.close(); }
+}
+async function readPaidPdf(reference) {
+  const db = await openPdfDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const request = db.transaction('pdfs', 'readonly').objectStore('pdfs').get(reference);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+  } finally { db.close(); }
+}
+function triggerPdfDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+async function confirmPaymentSuccess() {
+  if (!activePayment) return;
+  const paid = { ...activePayment };
+  if (selectedModel !== paid.model) selectModel(paid.model, false);
   const button = document.getElementById('payBtn');
-  const download = document.getElementById('downloadPdfBtn');
   if (button) { button.disabled = true; button.textContent = 'Pagamento confirmado ✓'; }
-  if (download) download.hidden = false;
-  setPaymentMessage('Pagamento de 40 MT confirmado pela Kivora. Já podes descarregar o teu PDF.');
+  setPaymentMessage('Pagamento confirmado. A preparar e guardar o PDF deste modelo…');
+  const source = document.getElementById('previewPaper');
+  const safeName = (answers.name || 'curriculo').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'curriculo';
+  const filename = 'CVFLASH-' + safeName + '.pdf';
+  try {
+    // A confirmação de pagamento já foi validada pela Kivora no servidor.
+    // O PDF e a validade de 72 horas ficam guardados apenas neste navegador.
+    updatePreview();
+    const result = await window.CVFlashPdf.exportPdf(source, filename, { download: false });
+    const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString();
+    await storePaidPdf(paid.reference, paid.model, result.blob, filename, expiresAt);
+    activePaidAccess = { reference: paid.reference, token: paid.token, model: paid.model, expiresAt };
+    savePaidAccess(activePaidAccess);
+    paymentVerified = true;
+    activePayment = null;
+    saveActivePayment();
+    const download = document.getElementById('downloadPdfBtn');
+    if (download) download.hidden = false;
+    const payButton = document.getElementById('payBtn');
+    if (payButton) payButton.hidden = true;
+    setPaymentMessage('Pagamento confirmado. O PDF ficará disponível para novos downloads durante 3 dias.');
+  } catch (error) {
+    console.error('Could not prepare paid CV PDF:', error);
+    setPaymentMessage('Pagamento confirmado, mas não foi possível guardar o PDF neste dispositivo. Mantém esta página aberta e tenta novamente ou contacta o suporte.');
+  }
 }
 
 async function downloadCleanPDF() {
-  if (!paymentVerified && !adminPdfLabEnabled) {
-    alert('O download ainda está bloqueado. Primeiro é necessário confirmar o pagamento de 40 MT no servidor.');
-    return;
-  }
-  updatePreview();
-  const source = document.getElementById('previewPaper');
-  if (!source) return;
-  const model = source.dataset.model || selectedModel;
-  const safeName = (answers.name || 'curriculo').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'curriculo';
-  const button = document.getElementById(adminPdfLabEnabled ? 'adminPdfDownloadBtn' : 'downloadPdfBtn');
-  if (button) { button.disabled = true; button.textContent = 'A preparar PDF…'; }
-  try {
+  if (adminPdfLabEnabled) {
+    updatePreview();
+    const source = document.getElementById('previewPaper');
+    const safeName = (answers.name || 'curriculo').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'curriculo';
     const result = await window.CVFlashPdf.exportPdf(source, 'CVFLASH-' + safeName + '.pdf');
     console.info('CVFLASH PDF generated:', result.pages, 'A4 page(s).');
+    return;
+  }
+  const model = selectedModel;
+  const access = getSavedAccess(model);
+  if (!access || !await verifyStoredModelAccess(model)) {
+    alert('O acesso a este modelo não está activo. Confirma o pagamento ou inicia um novo pedido.');
+    return;
+  }
+  try {
+    const savedPdf = await readPaidPdf(access.reference);
+    if (!savedPdf || savedPdf.model !== model || !savedPdf.blob) {
+      alert('O ficheiro PDF guardado neste dispositivo não foi encontrado. Por segurança, não vamos gerar outro currículo diferente do que foi pago.');
+      return;
+    }
+    triggerPdfDownload(savedPdf.blob, savedPdf.filename || 'CVFLASH-curriculo.pdf');
   } catch (error) {
-    console.error('PDF export failed:', error);
-    alert(error && error.message ? error.message : 'Ocorreu um erro ao gerar o PDF. Tenta novamente.');
-  } finally {
-    if (button) { button.disabled = false; button.textContent = adminPdfLabEnabled ? 'Descarregar PDF de teste ↓' : 'Descarregar PDF sem marca de água ↓'; }
+    console.error('PDF download failed:', error);
+    alert('Não foi possível recuperar o PDF guardado neste dispositivo. Tenta novamente.');
   }
 }
 

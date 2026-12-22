@@ -34,9 +34,10 @@ module.exports = async function handler(req, res) {
     const payment = await verifyKivoraPayment(paymentId, reference);
     if (!payment) return res.status(400).json({ error: 'Payment could not be verified' });
 
-    if (payment.status === 'paid') {
+    if (payment.status === 'paid' && order.status !== 'paid') {
       await updateOrder(reference, { status: 'paid', paid_at: new Date().toISOString() });
-    } else if (payment.status === 'failed') {
+    } else if (payment.status === 'failed' && order.status !== 'paid') {
+      // Um evento atrasado não pode revogar um pagamento já confirmado.
       await updateOrder(reference, { status: 'failed' });
     }
 
