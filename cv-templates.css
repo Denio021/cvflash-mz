@@ -701,3 +701,33 @@
 .create-page .preview-paper[data-model="corporate"] .cv-section p{
   word-spacing:0.3px!important;
 }
+
+
+/* RESTAURO TIPOGRÁFICO — CVFLASH
+   Evita que a largura do ecrã do telemóvel reduza as letras dentro da folha A4.
+   Mantém a estrutura, cores, fotografias e espaçamentos dos modelos.
+   O Clássico recupera a escala de leitura original; Executivo e Corporativo
+   deixam de cair para 7–8px em ecrãs pequenos. */
+.create-page .preview-paper[data-model="classic"] .cv-section h4{
+  font-size:9px!important;
+  line-height:1.35!important;
+}
+.create-page .preview-paper[data-model="classic"] .cv-section p{
+  font-size:10px!important;
+  line-height:1.7!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section h4,
+.create-page .preview-paper[data-model="corporate"] .cv-section h4{
+  font-size:9.5px!important;
+  line-height:1.35!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section p,
+.create-page .preview-paper[data-model="corporate"] .cv-section p{
+  font-size:9.5px!important;
+  line-height:1.5!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar .cv-section p,
+.create-page .preview-paper[data-model="corporate"] .cv-sidebar .cv-section p{
+  font-size:9px!important;
+  line-height:1.48!important;
+}
