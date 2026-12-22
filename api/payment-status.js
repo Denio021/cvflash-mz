@@ -12,8 +12,7 @@ module.exports = async function handler(req, res) {
     getConfig();
     const reference = String(req.query && req.query.reference || '');
     const token = String(req.query && req.query.token || '');
-    const cvModel = String(req.query && req.query.model || '');
-    if (!/^CVF-[0-9a-f-]{36}$/i.test(reference) || !/^[0-9a-f]{64}$/i.test(token) || !['classic', 'executive', 'corporate'].includes(cvModel)) {
+    if (!/^CVF-[0-9a-f-]{36}$/i.test(reference) || !/^[0-9a-f]{64}$/i.test(token)) {
       return res.status(400).json({ error: 'Pedido inválido.' });
     }
 
