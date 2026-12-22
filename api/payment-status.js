@@ -17,7 +17,7 @@ module.exports = async function handler(req, res) {
     }
 
     const order = await findOrder(reference);
-    if (!order || !safeTokenMatch(order.access_token, token) || order.cv_model !== cvModel) {
+    if (!order || !safeTokenMatch(order.access_token, token)) {
       return res.status(404).json({ error: 'Pedido não encontrado.' });
     }
     if (order.status === 'paid') return res.status(200).json({ status: 'paid' });
