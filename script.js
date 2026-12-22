@@ -375,7 +375,10 @@ function selectPayment(method, element) {
 }
 function setPaymentMessage(message) {
   const notice = document.querySelector('.payment-notice');
-  if (notice) notice.textContent = message;
+  if (notice) {
+    notice.textContent = message;
+    notice.hidden = false;
+  }
 }
 function saveActivePayment() {
   try {
