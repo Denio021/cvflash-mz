@@ -60,7 +60,6 @@ module.exports = async function handler(req, res) {
             access_token: accessToken,
             amount: 40,
             currency: 'MZN',
-            cv_model: cvModel,
             status: 'creating'
           })
         });
