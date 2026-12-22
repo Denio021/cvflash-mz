@@ -20,7 +20,7 @@ module.exports = async function handler(req, res) {
     // A mesma referência é reutilizada em cada tentativa: a Kivora trata-a como chave idempotente.
     let order = await findOrder(reference);
     if (order) {
-      if (!safeTokenMatch(order.access_token, accessToken) || order.cv_model !== cvModel) {
+      if (!safeTokenMatch(order.access_token, accessToken)) {
         return res.status(409).json({ error: 'Este pedido não pode ser reutilizado.' });
       }
       if (order.status === 'paid') {
