@@ -40,10 +40,14 @@ module.exports = async function handler(req, res) {
           existingPayment.currency !== 'MZN'
         ) throw new Error('Existing Kivora payment could not be verified');
         if (existingPayment.status === 'paid') {
-          await supabaseRequest('cvflash_payments?reference=eq.' + encodeURIComponent(reference), {
-            method: 'PATCH',
-            body: JSON.stringify({ status: 'paid', paid_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-          });
+          // A primeira confirmação define o início das 72 horas. Repetições
+          // nunca prolongam o prazo de um pagamento já confirmado.
+          if (order.status !== 'paid') {
+            await supabaseRequest('cvflash_payments?reference=eq.' + encodeURIComponent(reference), {
+              method: 'PATCH',
+              body: JSON.stringify({ status: 'paid', paid_at: order.paid_at || new Date().toISOString(), updated_at: new Date().toISOString() })
+            });
+          }
           return res.status(200).json({ reference, token: accessToken, status: 'paid' });
         }
         return res.status(200).json({ reference, token: accessToken, status: 'pending' });
