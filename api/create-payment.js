@@ -67,7 +67,7 @@ module.exports = async function handler(req, res) {
         // Uma repetição concorrente pode ter criado a mesma referência primeiro.
         if (insertError.status !== 409) throw insertError;
         order = await findOrder(reference);
-        if (!order || !safeTokenMatch(order.access_token, accessToken) || order.cv_model !== cvModel) throw insertError;
+        if (!order || !safeTokenMatch(order.access_token, accessToken)) throw insertError;
       }
     }
 
