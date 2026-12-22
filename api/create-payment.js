@@ -108,7 +108,17 @@ module.exports = async function handler(req, res) {
       message: 'Pedido de pagamento enviado. Autoriza a operação no teu telemóvel.'
     });
   } catch (error) {
-    console.error('CVFLASH payment setup error:', error.message);
+    const details = error && error.details && typeof error.details === 'object'
+      ? error.details
+      : {};
+    console.error('CVFLASH payment setup error:', {
+      message: String(error && error.message || 'Unknown error').slice(0, 300),
+      status: Number.isInteger(error && error.status) ? error.status : null,
+      supabaseCode: typeof details.code === 'string' ? details.code.slice(0, 80) : null,
+      supabaseMessage: typeof details.message === 'string' ? details.message.slice(0, 300) : null,
+      supabaseDetails: typeof details.details === 'string' ? details.details.slice(0, 300) : null,
+      supabaseHint: typeof details.hint === 'string' ? details.hint.slice(0, 300) : null
+    });
     return res.status(503).json({ error: 'O serviço de pagamento ainda não está configurado.' });
   }
 };
