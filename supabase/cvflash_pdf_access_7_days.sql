@@ -1,0 +1,3 @@
+-- CVFLASH: access entitlements are derived from the verified payment row.
+-- No extra table is needed: paid_at + reference + model-scoped token are authoritative.
+-- PDF bytes are stored only in the customer's browser IndexedDB.
