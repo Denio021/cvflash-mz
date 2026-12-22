@@ -457,7 +457,7 @@ async function requestPayment() {
     const response = await fetch('/api/create-payment', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone: activePayment.phone, reference: activePayment.reference, token: activePayment.token, model: activePayment.model })
+      body: JSON.stringify({ phone: activePayment.phone, reference: activePayment.reference, token: activePayment.token })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Não foi possível iniciar o pagamento.');
@@ -490,7 +490,7 @@ function startPaymentPolling() {
     }
     attempts += 1;
     try {
-      const query = new URLSearchParams({ reference: activePayment.reference, token: activePayment.token, model: activePayment.model });
+      const query = new URLSearchParams({ reference: activePayment.reference, token: activePayment.token });
       const response = await fetch('/api/payment-status?' + query.toString(), { cache: 'no-store' });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Falha ao verificar o pagamento.');
@@ -539,31 +539,24 @@ function savePaidAccess(access) {
 }
 async function verifyStoredModelAccess(model) {
   const access = getSavedAccess(model);
-  if (!access || access.model !== model) return false;
-  try {
-    const query = new URLSearchParams({ reference: access.reference, token: access.token, model });
-    const response = await fetch('/api/payment-entitlement?' + query.toString(), { cache: 'no-store' });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      paymentVerified = false;
-      activePaidAccess = null;
-      return null;
-    }
-    const valid = data.valid === true && data.model === model;
-    if (valid) {
-      activePaidAccess = { ...access, expiresAt: data.expiresAt };
-      paymentVerified = true;
-    } else {
-      paymentVerified = false;
-      activePaidAccess = null;
-    }
-    return valid;
-  } catch (error) {
-    console.warn('Could not verify CVFLASH access:', error);
-    paymentVerified = false;
-    activePaidAccess = null;
-    return null;
+  if (!access || access.model !== model || !access.expiresAt) return false;
+  const valid = Date.now() < new Date(access.expiresAt).getTime();
+  paymentVerified = valid;
+  activePaidAccess = valid ? access : null;
+  if (!valid) {
+    try {
+      const db = await openPdfDatabase();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('pdfs', 'readwrite');
+        tx.objectStore('pdfs').delete(access.reference);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+      localStorage.removeItem(accessStorageKey(model));
+    } catch (error) { console.warn('Could not clear expired local CV:', error); }
   }
+  return valid;
 }
 function openPdfDatabase() {
   return new Promise((resolve, reject) => {
@@ -619,15 +612,11 @@ async function confirmPaymentSuccess() {
   const safeName = (answers.name || 'curriculo').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'curriculo';
   const filename = 'CVFLASH-' + safeName + '.pdf';
   try {
-    const entitlementQuery = new URLSearchParams({ reference: paid.reference, token: paid.token, model: paid.model });
-    const entitlementResponse = await fetch('/api/payment-entitlement?' + entitlementQuery.toString(), { cache: 'no-store' });
-    const entitlement = await entitlementResponse.json().catch(() => ({}));
-    if (!entitlementResponse.ok || entitlement.valid !== true || entitlement.model !== paid.model || !entitlement.expiresAt) {
-      throw new Error('O servidor ainda não confirmou a autorização de 3 dias para este modelo.');
-    }
+    // A confirmação de pagamento já foi validada pela Kivora no servidor.
+    // O PDF e a validade de 72 horas ficam guardados apenas neste navegador.
     updatePreview();
     const result = await window.CVFlashPdf.exportPdf(source, filename, { download: false });
-    const expiresAt = entitlement.expiresAt;
+    const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString();
     await storePaidPdf(paid.reference, paid.model, result.blob, filename, expiresAt);
     activePaidAccess = { reference: paid.reference, token: paid.token, model: paid.model, expiresAt };
     savePaidAccess(activePaidAccess);
