@@ -606,9 +606,15 @@ async function confirmPaymentSuccess() {
   const safeName = (answers.name || 'curriculo').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'curriculo';
   const filename = 'CVFLASH-' + safeName + '.pdf';
   try {
+    const entitlementQuery = new URLSearchParams({ reference: paid.reference, token: paid.token, model: paid.model });
+    const entitlementResponse = await fetch('/api/payment-entitlement?' + entitlementQuery.toString(), { cache: 'no-store' });
+    const entitlement = await entitlementResponse.json().catch(() => ({}));
+    if (!entitlementResponse.ok || entitlement.valid !== true || entitlement.model !== paid.model || !entitlement.expiresAt) {
+      throw new Error('O servidor ainda não confirmou a autorização de 3 dias para este modelo.');
+    }
     updatePreview();
     const result = await window.CVFlashPdf.exportPdf(source, filename, { download: false });
-    const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString();
+    const expiresAt = entitlement.expiresAt;
     await storePaidPdf(paid.reference, paid.model, result.blob, filename, expiresAt);
     activePaidAccess = { reference: paid.reference, token: paid.token, model: paid.model, expiresAt };
     savePaidAccess(activePaidAccess);
