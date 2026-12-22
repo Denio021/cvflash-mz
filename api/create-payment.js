@@ -12,8 +12,6 @@ module.exports = async function handler(req, res) {
     const phone = normalizePhone(body.phone);
     const reference = String(body.reference || '');
     const accessToken = String(body.token || '');
-    const cvModel = String(body.model || '');
-    if (!['classic', 'executive', 'corporate'].includes(cvModel)) return res.status(400).json({ error: 'Modelo de currículo inválido.' });
     if (!phone) return res.status(400).json({ error: 'Introduz um número moçambicano válido com 9 dígitos.' });
     if (!/^CVF-[0-9a-f-]{36}$/i.test(reference) || !/^[0-9a-f]{64}$/i.test(accessToken)) {
       return res.status(400).json({ error: 'Pedido de pagamento inválido. Actualiza a página e tenta novamente.' });
