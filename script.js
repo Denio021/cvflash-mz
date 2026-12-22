@@ -365,13 +365,21 @@ function openPayment() {
   if (payButton) payButton.hidden = false;
   verifyStoredModelAccess(selectedModel).then(valid => {
     if (!modal.classList.contains('show')) return;
-    if (valid) {
+    if (valid === true) {
       if (download) download.hidden = false;
       if (payButton) payButton.hidden = true;
       setPaymentMessage('Este modelo já foi pago e continua disponível para descarregar dentro do prazo de 3 dias.');
+    } else if (valid === null) {
+      if (download) download.hidden = true;
+      if (payButton) payButton.hidden = true;
+      setPaymentMessage('Não foi possível validar o acesso neste momento. Tenta novamente mais tarde e não efectues outro pagamento enquanto a validação estiver indisponível.');
     } else {
       if (download) download.hidden = true;
       if (payButton) payButton.hidden = false;
+      if (payButton) {
+        payButton.disabled = !paymentMethod;
+        payButton.textContent = paymentMethod ? 'Continuar com ' + paymentMethod : 'Selecciona um método';
+      }
     }
   });
 }
@@ -536,7 +544,12 @@ async function verifyStoredModelAccess(model) {
     const query = new URLSearchParams({ reference: access.reference, token: access.token, model });
     const response = await fetch('/api/payment-entitlement?' + query.toString(), { cache: 'no-store' });
     const data = await response.json().catch(() => ({}));
-    const valid = response.ok && data.valid === true && data.model === model;
+    if (!response.ok) {
+      paymentVerified = false;
+      activePaidAccess = null;
+      return null;
+    }
+    const valid = data.valid === true && data.model === model;
     if (valid) {
       activePaidAccess = { ...access, expiresAt: data.expiresAt };
       paymentVerified = true;
@@ -549,7 +562,7 @@ async function verifyStoredModelAccess(model) {
     console.warn('Could not verify CVFLASH access:', error);
     paymentVerified = false;
     activePaidAccess = null;
-    return false;
+    return null;
   }
 }
 function openPdfDatabase() {
