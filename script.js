@@ -394,17 +394,18 @@ function setPaymentMessage(message) {
 }
 function saveActivePayment() {
   try {
-    if (activePayment) sessionStorage.setItem('cvflash_active_payment', JSON.stringify(activePayment));
-    else sessionStorage.removeItem('cvflash_active_payment');
+    if (activePayment) localStorage.setItem('cvflash_active_payment', JSON.stringify(activePayment));
+    else localStorage.removeItem('cvflash_active_payment');
   } catch (error) {
     console.warn('Could not persist CVFLASH payment session:', error);
   }
 }
 function restoreActivePayment() {
   try {
-    const saved = JSON.parse(sessionStorage.getItem('cvflash_active_payment') || 'null');
+    const saved = JSON.parse(localStorage.getItem('cvflash_active_payment') || 'null');
     if (saved && /^CVF-[0-9a-f-]{36}$/i.test(saved.reference || '') && /^[0-9a-f]{64}$/i.test(saved.token || '') && typeof saved.phone === 'string' && ['classic','executive','corporate'].includes(saved.model)) {
       activePayment = saved;
+      if (selectedModel !== saved.model) selectModel(saved.model, false);
       const button = document.getElementById('payBtn');
       if (button) {
         button.disabled = false;
