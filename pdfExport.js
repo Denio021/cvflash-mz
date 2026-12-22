@@ -23,7 +23,7 @@
     await nextPaint();
   }
 
-  async function exportPdf(source, filename) {
+  async function exportPdf(source, filename, options = {}) {
     if (typeof window.html2canvas !== 'function' || !window.jspdf || !window.jspdf.jsPDF) {
       throw new Error('O motor PDF ainda está a carregar. Actualiza a página e tenta novamente.');
     }
@@ -60,10 +60,11 @@
       // The preview paper itself is A4-ratio. Fit that exact rendered image
       // onto the physical A4 page without reflowing or rebuilding its content.
       pdf.addImage(canvas.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
-      pdf.save(filename);
+      const blob = pdf.output('blob');
+      if (options.download !== false) pdf.save(filename);
       canvas.width = 1;
       canvas.height = 1;
-      return { pages: 1 };
+      return { pages: 1, blob };
     } finally {
       watermarkStyle.remove();
     }
