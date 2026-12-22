@@ -701,34 +701,3 @@
 .create-page .preview-paper[data-model="corporate"] .cv-section p{
   word-spacing:0.3px!important;
 }
-
-
-/* Recupera a legibilidade dos modelos Executivo e Corporativo.
-   A folha continua A4; apenas devolve escala tipográfica confortável,
-   sem alterar o Clássico, os dados, o pagamento ou a estrutura dos modelos. */
-.create-page .preview-paper[data-model="executive"] .cv-section h4,
-.create-page .preview-paper[data-model="corporate"] .cv-section h4{
-  font-size:9.5px!important;
-  line-height:1.35!important;
-}
-.create-page .preview-paper[data-model="executive"] .cv-section p,
-.create-page .preview-paper[data-model="corporate"] .cv-section p{
-  font-size:9.5px!important;
-  line-height:1.55!important;
-}
-.create-page .preview-paper[data-model="executive"] .preview-contact,
-.create-page .preview-paper[data-model="corporate"] .preview-contact{
-  font-size:9px!important;
-}
-.create-page .preview-paper[data-model="executive"] .cv-main .cv-section h4,
-.create-page .preview-paper[data-model="executive"] .cv-main .cv-section p{
-  font-size:9.5px!important;
-  line-height:1.55!important;
-}
-@media(max-width:650px){
-  .create-page .preview-paper[data-model="executive"] .cv-section p,
-  .create-page .preview-paper[data-model="corporate"] .cv-section p{
-    font-size:9px!important;
-    line-height:1.48!important;
-  }
-}
