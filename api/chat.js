@@ -63,8 +63,15 @@ async function callGemini({ apiKey, model, system, contents, schema, maxOutputTo
   const candidate = (result.candidates || []).find(item => item && item.content && Array.isArray(item.content.parts));
   const output = candidate ? candidate.content.parts.map(part => part.text || '').join('') : '';
   if (!output) throw new Error('Gemini returned no content');
-  try { return JSON.parse(output); }
-  catch (_) { throw new Error('Gemini returned invalid JSON'); }
+  try {
+    const parsed = JSON.parse(output);
+    parsed._usage = {
+      prompt_tokens: Number(result.usageMetadata && result.usageMetadata.promptTokenCount) || 0,
+      completion_tokens: Number(result.usageMetadata && result.usageMetadata.candidatesTokenCount) || 0,
+      total_tokens: Number(result.usageMetadata && result.usageMetadata.totalTokenCount) || 0
+    };
+    return parsed;
+  } catch (_) { throw new Error('Gemini returned invalid JSON'); }
 }
 
 const fieldSchema = {
@@ -83,7 +90,7 @@ const assistantSchema = {
   required: ['reply', 'fields', 'ready']
 };
 
-async function logAiEvent(event, model, status, startedAt) {
+async function logAiEvent(event, model, status, startedAt, usage = {}) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return;
@@ -91,7 +98,7 @@ async function logAiEvent(event, model, status, startedAt) {
     await fetch(`${url.replace(/\/$/, '')}/rest/v1/cvflash_ai_events`, {
       method: 'POST',
       headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ event, model, status, duration_ms: Date.now() - startedAt })
+      body: JSON.stringify({ event, model, status, duration_ms: Date.now() - startedAt, prompt_tokens: usage.prompt_tokens || 0, completion_tokens: usage.completion_tokens || 0, total_tokens: usage.total_tokens || 0 })
     });
   } catch (_) { /* Monitoring must never interrupt CV generation. */ }
 }
@@ -145,7 +152,7 @@ module.exports = async function handler(req, res) {
       }
 
       const ready = REQUIRED_FIELDS.every(key => Boolean(updated[key].trim()));
-      await logAiEvent(trackedEvent, model, 'success', startedAt);
+      await logAiEvent(trackedEvent, model, 'success', startedAt, result._usage);
       return res.status(200).json({
         reply: String(result.reply || '').slice(0, 1400),
         fields: updated,
