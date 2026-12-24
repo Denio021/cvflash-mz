@@ -27,7 +27,7 @@ function drawSales(rows){
  const values=rows.map(x=>Number(x.amount)||0),max=Math.max(1,...values),pad=34,base=h-34,step=(w-pad*2)/Math.max(1,rows.length);
  ctx.strokeStyle='#e5ebe4';ctx.beginPath();ctx.moveTo(pad,base);ctx.lineTo(w-pad,base);ctx.stroke();
  values.forEach((v,i)=>{const bh=(base-28)*v/max;ctx.fillStyle='#67944d';ctx.fillRect(pad+i*step+step*.18,base-bh,Math.max(4,step*.62),bh);if(rows.length<=14||i%Math.ceil(rows.length/8)===0){ctx.fillStyle='#718075';ctx.font='10px sans-serif';ctx.fillText(String(rows[i].label).slice(-5),pad+i*step,base+16);}});
- $('chartSummary').textContent='Receita no período: '+money(values.reduce((a,b)=>a+b,0))+' MT · '+values.reduce((a,b)=>a+(rows[a]?.count||0),0)+' pagamentos no gráfico.';
+ const count=rows.reduce((n,x)=>n+(Number(x.count)||0),0);$('chartSummary').textContent='Receita no período: '+money(values.reduce((a,b)=>a+b,0))+' MT · '+count+' pagamentos no gráfico.';
 }
 async function loadTransactions(page){
  paymentPageIndex=page;const q=$('paymentSearch')?.value||'',status=$('paymentFilter')?.value||'';
