@@ -74,15 +74,22 @@ module.exports = async function handler(req, res) {
 
     try {
       const paymentBase = baseUrl + 'cvflash_payments';
-      const [total, paid, pending, failed, revenue, recentResponse] = await Promise.all([
+      const [total, paid, pending, failed, revenue, recentResponse, chartResponse] = await Promise.all([
         countRows(`${paymentBase}?select=id`, headers),
         countRows(`${paymentBase}?select=id&status=eq.paid`, headers),
         countRows(`${paymentBase}?select=id&status=eq.pending`, headers),
         countRows(`${paymentBase}?select=id&status=eq.failed`, headers),
         getRevenue(paymentBase, headers),
-        fetch(`${paymentBase}?select=reference,amount,currency,status,created_at,paid_at,kivora_payment_id&order=created_at.desc&limit=20`, { headers })
+        fetch(`${paymentBase}?select=reference,amount,currency,status,model,created_at,paid_at&order=created_at.desc&limit=20`, { headers }),
+        fetch(`${paymentBase}?select=amount,paid_at,created_at&status=eq.paid&order=paid_at.desc&limit=1000`, { headers })
       ]);
-      if (!recentResponse.ok) throw new Error('Não foi possível carregar os pagamentos recentes.');
+      if (!recentResponse.ok || !chartResponse.ok) throw new Error('Não foi possível carregar os pagamentos recentes.');
+      const chartRows = await chartResponse.json();
+      const now = new Date();
+      const daily = Array.from({length: 14}, (_, i) => { const d = new Date(now); d.setDate(d.getDate() - (13-i)); return { label: d.toISOString().slice(0,10), amount: 0, count: 0 }; });
+      const weekly = Array.from({length: 8}, (_, i) => { const d = new Date(now); d.setDate(d.getDate() - (7-i)*7); const start = new Date(d); start.setDate(start.getDate()-6); return { label: start.toISOString().slice(0,10), amount: 0, count: 0 }; });
+      const monthly = Array.from({length: 12}, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth()-(11-i), 1); return { label: d.toISOString().slice(0,7), amount: 0, count: 0 }; });
+      for (const row of chartRows) { const date = new Date(row.paid_at || row.created_at); const day = date.toISOString().slice(0,10); const month = day.slice(0,7); const amount = Number(row.amount)||0; const di=daily.find(x=>x.label===day); if(di){di.amount+=amount;di.count++;} const wi=weekly.find(x=>{const start=new Date(x.label+'T00:00:00Z');const end=new Date(start);end.setDate(end.getDate()+7);return date>=start&&date<end;});if(wi){wi.amount+=amount;wi.count++;} const mi=monthly.find(x=>x.label===month);if(mi){mi.amount+=amount;mi.count++;} }
       payments = {
         configured: true,
         total,
@@ -90,7 +97,7 @@ module.exports = async function handler(req, res) {
         pending,
         failed,
         revenue,
-        recent: await recentResponse.json()
+        recent: await recentResponse.json(), charts: { daily, weekly, monthly }
       };
     } catch (error) {
       console.error('CVFLASH admin payment metrics:', error.message);
