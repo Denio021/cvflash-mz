@@ -701,3 +701,23 @@
 .create-page .preview-paper[data-model="corporate"] .cv-section p{
   word-spacing:0.3px!important;
 }
+
+
+/* CORREÇÃO DE LEITURA — impedir que palavras comuns sejam partidas nas colunas.
+   Mantém a grelha, as cores e o alinhamento dos modelos aprovados. */
+.create-page .preview-paper[data-model="executive"] .cv-section p,
+.create-page .preview-paper[data-model="corporate"] .cv-section p {
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-name,
+.create-page .preview-paper[data-model="corporate"] .preview-name,
+.create-page .preview-paper[data-model="executive"] .preview-role,
+.create-page .preview-paper[data-model="corporate"] .preview-role,
+.create-page .preview-paper[data-model="executive"] .preview-contact,
+.create-page .preview-paper[data-model="corporate"] .preview-contact {
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
