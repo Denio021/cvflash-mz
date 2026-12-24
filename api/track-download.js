@@ -1,12 +1,22 @@
-const { getConfig, findOrder, safeTokenMatch, supabaseRequest } = require('../lib/kivora');
+const { safeTokenMatch } = require('../lib/kivora');
+
+const headersFor = key => ({
+  apikey: key,
+  Authorization: 'Bearer ' + key,
+  'Content-Type': 'application/json'
+});
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed' });
   }
+
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return res.status(503).json({ error: 'Base de dados não configurada.' });
+
   try {
-    getConfig();
     const body = req.body || {};
     const reference = String(body.reference || '');
     const token = String(body.token || '');
@@ -16,15 +26,25 @@ module.exports = async function handler(req, res) {
         !['classic', 'executive', 'corporate'].includes(model)) {
       return res.status(400).json({ error: 'Pedido inválido.' });
     }
-    const order = await findOrder(reference);
-    if (!order || order.status !== 'paid' || !safeTokenMatch(order.access_token, token)) {
+
+    const base = url.replace(/\\/$/, '') + '/rest/v1/';
+    const orderResponse = await fetch(base + 'cvflash_payments?reference=eq.' + encodeURIComponent(reference) + '&select=reference,status,access_token,model', {
+      headers: headersFor(key)
+    });
+    if (!orderResponse.ok) throw new Error('Não foi possível validar o pagamento.');
+    const orders = await orderResponse.json();
+    const order = Array.isArray(orders) ? orders[0] : null;
+    if (!order || order.status !== 'paid' || !safeTokenMatch(order.access_token, token) ||
+        (order.model && order.model !== model)) {
       return res.status(403).json({ error: 'Acesso não autorizado.' });
     }
-    await supabaseRequest('cvflash_download_events', {
+
+    const response = await fetch(base + 'cvflash_download_events', {
       method: 'POST',
-      headers: { Prefer: 'return=minimal' },
+      headers: { ...headersFor(key), Prefer: 'return=minimal' },
       body: JSON.stringify({ reference, model })
     });
+    if (!response.ok) throw new Error('Não foi possível guardar o download.');
     return res.status(201).json({ recorded: true });
   } catch (error) {
     console.error('CVFLASH download tracking error:', error.message);
