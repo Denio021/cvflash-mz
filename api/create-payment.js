@@ -60,6 +60,7 @@ module.exports = async function handler(req, res) {
             access_token: accessToken,
             amount: 40,
             currency: 'MZN',
+            model: ['classic', 'executive', 'corporate'].includes(body.model) ? body.model : null,
             status: 'creating'
           })
         });

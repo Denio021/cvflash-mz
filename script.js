@@ -457,7 +457,7 @@ async function requestPayment() {
     const response = await fetch('/api/create-payment', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone: activePayment.phone, reference: activePayment.reference, token: activePayment.token })
+      body: JSON.stringify({ phone: activePayment.phone, reference: activePayment.reference, token: activePayment.token, model: activePayment.model })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Não foi possível iniciar o pagamento.');
@@ -656,6 +656,7 @@ async function downloadCleanPDF() {
       return;
     }
     triggerPdfDownload(savedPdf.blob, savedPdf.filename || 'CVFLASH-curriculo.pdf');
+    fetch('/api/track-download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reference: access.reference, token: access.token, model }) }).catch(error => console.warn('Download tracking unavailable:', error));
   } catch (error) {
     console.error('PDF download failed:', error);
     alert('Não foi possível recuperar o PDF guardado neste dispositivo. Tenta novamente.');
