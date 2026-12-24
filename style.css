@@ -970,3 +970,83 @@
     grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:5%;
   }
 }
+
+
+/* Executivo: deixar a pré-visualização crescer quando o conteúdo ultrapassar uma página,
+   para que cursos/certificados e texto longo não fiquem escondidos. */
+.create-page .preview-paper[data-model="executive"]{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:210/297!important;
+  overflow:visible!important;
+}
+.create-page .preview-paper[data-model="executive"] .preview-content{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-body{
+  min-height:0!important;
+  height:auto!important;
+  align-items:stretch!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar{
+  min-height:0!important;
+  height:auto!important;
+  overflow:visible!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section,
+.create-page .preview-paper[data-model="executive"] .cv-section p{
+  overflow:visible!important;
+}
+
+/* A altura deve acompanhar o conteúdo; não manter proporção fixa na prévia longa. */
+.create-page .preview-paper[data-model="executive"]{
+  aspect-ratio:auto!important;
+  min-height:560px!important;
+  height:auto!important;
+  max-height:none!important;
+}
+
+/* Executivo: reduzir ligeiramente a tipografia do conteúdo para acomodar
+   descrições, habilidades, formação e certificados sem perder legibilidade. */
+.create-page .preview-paper[data-model="executive"] .cv-section p{
+  font-size:clamp(6.5px,.82vw,8.8px)!important;
+  line-height:1.42!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-section h4{
+  font-size:clamp(6.8px,.80vw,8.4px)!important;
+  margin-top:10px!important;
+  margin-bottom:5px!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-main .cv-section h4{
+  font-size:clamp(7.2px,.88vw,9.2px)!important;
+  margin-top:14px!important;
+}
+
+/* Executivo: compactar um pouco mais a coluna lateral (formação,
+   habilidades, idiomas e cursos/certificados), sem afetar a coluna principal. */
+.create-page .preview-paper[data-model="executive"] .cv-sidebar .cv-section p{
+  font-size:clamp(6px,.74vw,8px)!important;
+  line-height:1.36!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar .cv-section h4{
+  font-size:clamp(6.2px,.72vw,7.8px)!important;
+  line-height:1.25!important;
+  margin-top:9px!important;
+  margin-bottom:4px!important;
+}
+
+/* Correção do ajuste lateral: redução suave, mantendo boa leitura. */
+.create-page .preview-paper[data-model="executive"] .cv-sidebar .cv-section p{
+  font-size:clamp(7px,.84vw,9px)!important;
+  line-height:1.44!important;
+}
+.create-page .preview-paper[data-model="executive"] .cv-sidebar .cv-section h4{
+  font-size:clamp(7.2px,.86vw,9px)!important;
+  line-height:1.3!important;
+  margin-top:10px!important;
+  margin-bottom:5px!important;
+}
