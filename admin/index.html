@@ -20,7 +20,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let supabaseClient=null;
-
+const money=value=>new Intl.NumberFormat('pt-MZ',{maximumFractionDigits:2}).format(Number(value)||0);
+const safe=value=>String(value??'—').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let paymentPageIndex=0, activeRange='daily';
 function drawSales(rows){
  const canvas=$('salesChart');if(!canvas)return;const ctx=canvas.getContext('2d');const w=canvas.clientWidth||700,h=230,dpr=window.devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
@@ -50,13 +51,11 @@ async function api(path,token){const r=await fetch(path,{headers:{Authorization:
 async function boot(){try{const cfg=await fetch('/api/admin/config').then(r=>r.json());if(!cfg.configured){message('A autenticação ainda não está configurada na Vercel.');$('googleBtn').disabled=true;return;}supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);const {data:{session}}=await supabaseClient.auth.getSession();if(session)await showDashboard(session); }catch(e){message(e.message);}}
 async function showDashboard(session){try{await api('/api/admin/verify',session.access_token);$('loginView').classList.add('hidden');$('dashboard').classList.remove('hidden');$('adminEmail').textContent=session.user.email;window.adminToken=session.access_token;const data=await api('/api/admin/overview',session.access_token);$('totalCalls').textContent=data.metrics.total===null?'—':data.metrics.total;$('successCalls').textContent=data.metrics.success===null?'—':data.metrics.success;$('errorCalls').textContent=data.metrics.errors===null?'—':data.metrics.errors;
 const status=[['Google Auth / Supabase',data.supabaseConfigured],['Gemini API',data.aiConfigured],['Registo de utilização da IA',data.metricsConfigured],['Leitura da tabela de pagamentos',data.payments?.configured]];$('serviceStatus').innerHTML=status.map(([n,v])=>`<div class="status ${v?'good':'bad'}">${v?'● Disponível':'● Indisponível / por configurar'} — ${n}</div>`).join('');
-const money=value=>new Intl.NumberFormat('pt-MZ',{maximumFractionDigits:2}).format(Number(value)||0);
 $('paymentState').textContent=data.payments?.configured?'Ligado ao Supabase':'Dados indisponíveis';
 $('paymentTotal').textContent=data.payments?.configured?data.payments.total:'—';
 $('paymentPaid').textContent=data.payments?.configured?data.payments.paid:'—';
 $('paymentPending').textContent=data.payments?.configured?data.payments.pending:'—';
 $('paymentRevenue').textContent=data.payments?.configured?money(data.payments.revenue)+' MT':'— MT';
-const safe=value=>String(value??'—').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const paymentRows=data.payments?.recent||[];
 $('paymentsWrap').innerHTML=!data.payments?.configured?'<div class="empty">Não foi possível consultar a tabela cvflash_payments. Confirma a configuração SQL e as variáveis Supabase.</div>':paymentRows.length?'<table><thead><tr><th>Data</th><th>Referência</th><th>Valor</th><th>Estado</th><th>Pagamento confirmado</th></tr></thead><tbody>'+paymentRows.map(x=>`<tr><td>${safe(new Date(x.created_at).toLocaleString('pt-MZ'))}</td><td>${safe(x.reference)}</td><td>${safe(money(x.amount))} ${safe(x.currency)}</td><td>${safe(x.status)}</td><td>${x.paid_at?safe(new Date(x.paid_at).toLocaleString('pt-MZ')):'—'}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">Ainda não existem transacções registadas.</div>';
 window.adminCharts=data.payments?.charts||{};drawSales(window.adminCharts.daily||[]);loadTransactions(0);loadHealth();const rows=data.metrics.recent||[];$('eventsWrap').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Data</th><th>Acção</th><th>Modelo</th><th>Estado</th><th>Duração</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${safe(new Date(x.created_at).toLocaleString('pt-MZ'))}</td><td>${safe(x.event)}</td><td>${safe(x.model)}</td><td>${safe(x.status)}</td><td>${safe(x.duration_ms)} ms</td></tr>`).join('')+'</tbody></table></div>':'Ainda não existem registos ou a tabela de métricas não foi configurada.';
