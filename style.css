@@ -970,3 +970,16 @@
     grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:5%;
   }
 }
+
+
+/* Mantém o mesmo tamanho de texto em todas as secções do CV. */
+.create-page .preview-paper .cv-section p {
+  font-size: clamp(7px, .98vw, 10.5px) !important;
+  line-height: 1.52 !important;
+}
+@media (max-width: 650px) {
+  .create-page .preview-paper .cv-section p {
+    font-size: clamp(7px, 2vw, 9px) !important;
+    line-height: 1.52 !important;
+  }
+}
