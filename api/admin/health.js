@@ -8,7 +8,7 @@ module.exports = async function handler(req, res) {
   const checks = { supabase: false, paymentsTable: false, aiEventsTable: false, downloadsTable: false, geminiConfigured: Boolean(process.env.GEMINI_API_KEY), kivoraConfigured: Boolean(process.env.KIVORA_API_KEY) };
   if (base && key) {
     const headers = { apikey: key, Authorization: 'Bearer ' + key, Range: '0-0' };
-    for (const [name, table] of [['paymentsTable','cvflash_payments'],['aiEventsTable','cvflash_ai_events'],['downloadsTable','cvflash_download_events']]) {
+    for (const [name, table] of [['paymentsTable','cvflash_payments'],['aiEventsTable','cvflash_ai_events'],['downloadsTable','cvflash_download_events'],['analyticsTable','cvflash_analytics_events']]) {
       try {
         const response = await fetch(base + table + '?select=' + (table === 'cvflash_payments' ? 'reference' : 'id'), { headers });
         checks[name] = response.ok;
