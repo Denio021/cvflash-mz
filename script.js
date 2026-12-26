@@ -478,6 +478,7 @@ async function requestPayment() {
   }
 
   trackAnalyticsEvent('payment_started');
+  trackAnalyticsEvent('payment_started');
   button.disabled = true;
   button.textContent = 'A iniciar pagamento…';
   setPaymentMessage('A contactar a Kivora. O mesmo pedido será reutilizado se for necessário tentar novamente.');
