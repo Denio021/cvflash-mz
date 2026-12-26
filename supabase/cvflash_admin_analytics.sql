@@ -24,3 +24,19 @@ create table if not exists public.cvflash_download_events (
 
 alter table public.cvflash_download_events enable row level security;
 revoke all on table public.cvflash_download_events from anon, authenticated;
+
+
+-- Anonymous site funnel analytics. No names, phone numbers, payment tokens or CV contents.
+create table if not exists public.cvflash_analytics_events (
+  id bigint generated always as identity primary key,
+  event text not null check (event in ('page_view', 'buy_click', 'payment_started')),
+  visitor_id uuid not null,
+  session_id uuid not null,
+  device text not null check (device in ('mobile', 'tablet', 'desktop')),
+  page text not null default '/',
+  created_at timestamptz not null default now()
+);
+create index if not exists cvflash_analytics_events_created_at_idx on public.cvflash_analytics_events (created_at desc);
+create index if not exists cvflash_analytics_events_visitor_created_idx on public.cvflash_analytics_events (visitor_id, created_at desc);
+alter table public.cvflash_analytics_events enable row level security;
+revoke all on table public.cvflash_analytics_events from anon, authenticated;

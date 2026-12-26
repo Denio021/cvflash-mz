@@ -52,6 +52,32 @@ const I18N = {
   }
 };
 
+
+function trackAnalyticsEvent(eventName) {
+  const allowed = ['page_view', 'buy_click', 'payment_started'];
+  if (!allowed.includes(eventName)) return;
+  try {
+    let visitorId = localStorage.getItem('cvflash_analytics_visitor');
+    if (!/^[0-9a-f-]{36}$/i.test(visitorId || '')) {
+      visitorId = crypto.randomUUID();
+      localStorage.setItem('cvflash_analytics_visitor', visitorId);
+    }
+    let sessionId = sessionStorage.getItem('cvflash_analytics_session');
+    if (!/^[0-9a-f-]{36}$/i.test(sessionId || '')) {
+      sessionId = crypto.randomUUID();
+      sessionStorage.setItem('cvflash_analytics_session', sessionId);
+    }
+    const ua = navigator.userAgent || '';
+    const device = /ipad|tablet|playbook|silk/i.test(ua) ? 'tablet' : (/mobile|android|iphone|ipod/i.test(ua) ? 'mobile' : 'desktop');
+    fetch('/api/track-analytics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event: eventName, visitorId, sessionId, device, page: location.pathname.slice(0, 120) }),
+      keepalive: true
+    }).catch(() => {});
+  } catch (_) {}
+}
+
 function t(key) { return (I18N[currentLanguage] && I18N[currentLanguage][key]) || I18N.pt[key] || key; }
 function applyTranslations() {
   document.querySelectorAll('[data-i18n]').forEach(element => {
@@ -355,6 +381,7 @@ function handlePhotoUpload(event) {
 
 // O bloco de pagamento é mantido como demonstração até à última fase do projecto.
 function openPayment() {
+  trackAnalyticsEvent('buy_click');
   updatePreview();
   const modal = document.getElementById('paymentModal');
   modal.classList.add('show');
@@ -450,6 +477,7 @@ async function requestPayment() {
     saveActivePayment();
   }
 
+  trackAnalyticsEvent('payment_started');
   button.disabled = true;
   button.textContent = 'A iniciar pagamento…';
   setPaymentMessage('A contactar a Kivora. O mesmo pedido será reutilizado se for necessário tentar novamente.');
@@ -721,6 +749,7 @@ function initializePhotoInputs() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  trackAnalyticsEvent('page_view');
   applyTranslations();
   selectModel('classic', false);
   resetBot();
